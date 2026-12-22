@@ -2,34 +2,52 @@
 
 > **Thoughtfully Flawed AI** — by *Flawthropic*
 
-**Flaude** is a deadpan-professional parody of Claude: an editorial-grade AI chat interface built for turning 2-sentence questions into 4-part frameworks, apologizing enthusiastically, and generating interactive **Flartifacts** nobody technically asked for.
+**Flaude** is a next-level, deadpan-professional parody of Claude.ai — recreating the editorial interface, interactions, and workflows down to the smallest details, while turning every prompt into razor-sharp corporate and AI satire.
 
-## Features
+**Live Demo:** https://navneet066.github.io/flaude/
 
-- **4 Parody Models**:
-  - **Flaude 4.5 Sonnet-ish** — Balanced brilliance & unearned confidence
-  - **Flaude 4.5 Opus (Overthinking)** — Takes 4× longer to say *"it depends"*
-  - **Flaude 4.5 Haiku (Blunt)** — Fast, terse, mildly judgmental
-  - **Flaude 3.5 Apologist** — Legacy model (*"You're absolutely right!"*)
-- **Writing Styles**: *Politely Verbose*, *Extremely Apologetic*, *Executive Synergy*, *Passive-Aggressive*, and *Concise (Allegedly)*
-- **Extended Overthinking**: Toggleable live chain-of-thought accordions that stream Flaude's internal spiral before answering
-- **Interactive Flartifacts**: Split-pane preview & source viewer featuring:
-  - *Procrastination ROI Calculator* (live sliders + Slack status generator)
-  - *Polite Meeting Decliner* (3 corporate diplomacy presets)
-  - *Formal Legal Memorandum: Cereal as Cold Soup*
-  - *Code Reviews* that find 0 bugs and suggest rewriting everything in Rust
-- **Humility Budget & Flaude Max**: Live apology counter, daily humility meter, and an honest pricing modal
-- **Light & Dark Editorial Themes**: Warm parchment light mode and charcoal dark mode with automatic system detection and manual toggle
+## What's Inside
+
+- **Claude-Identical Editorial Interface**: Warm parchment light mode & warm charcoal dark mode, centered floating home composer that docks seamlessly into chat, 5 interactive category pills (*Write*, *Learn*, *Code*, *Life stuff*, *Flaude's choice*), starred & recent chats, inline rename, and `⌘K` Command Palette search.
+- **4 Parody Models & 6 Writing Styles**:
+  - *Flaude 4.5 Sonnet-ish*, *Opus (Overthinking)*, *Haiku (Blunt)*, and *3.5 Apologist*
+  - Styles: *Normal*, *Extremely Apologetic*, *Executive Synergy*, *Passive-Aggressive*, *Concise (Allegedly)*, and *McKinsey Pirate*
+- **Extended Overthinking & Web Search (Allegedly)**: Stream collapsible internal chain-of-thought spirals alongside clickable inline `[1]` `[2]` citations from dubious sources.
+- **7 Truly Interactive Flartifacts** (with resizable split-pane, Preview/Code tabs, Copy & Download):
+  1. **Live Meeting Cost Ticker** — Real-time ticking `$/sec` burn-rate counter with headcount & salary sliders
+  2. **Flaude Apology Clicker** — Playable idle game where you farm *"You're absolutely right!"* upgrades
+  3. **Procrastination ROI Calculator** — Live sliders, dynamic SVG output chart, and Slack status copier
+  4. **Diplomatic Meeting Decliner Studio** — Real-time customizable email builder with 3 tone presets
+  5. **Corporate Apology Studio** — Incident selector, buzzword polish slider, and sacred-opener toggle
+  6. **Formal Memo: Cereal Is Cold Soup** — Exhibit A diagram, legal stamps, and live juror poll
+  7. **Overengineered Rust Rewrite** — Interactive `cargo build` simulator
+- **Flawjects (Projects)**: Create persistent workspaces with custom instructions and knowledge files that Flaude actually obeys in every chat.
+- **Power-User Interactivity**:
+  - **Slash Commands**: `/apologize`, `/overthink`, `/flartifact`, `/ticker`, `/roast`, `/rust`, `/tldr`
+  - **Drag & Drop File Uploads**: Drop real text/code files (or attach parody files) and Flaude reads and critiques them
+  - **Message Editing & Retry Branching (`< 1 / 2 >`)**: Edit sent prompts or cycle between multiple response versions
+  - **Run in FlawBox**: Execute generated code blocks with witty sandbox output
+  - **Settings & Parody Dials**: Tune *Sycophancy*, *Caveat Density*, and *Urge to Rewrite in Rust* in real time (persisted in `localStorage`)
 
 ## Running Locally
 
-Flaude is a zero-build, single-file static web app. Just open `index.html` in any modern browser, or serve it locally:
+Zero build step required. Open `index.html` directly or serve locally:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then visit `http://localhost:8000`.
+## Project Structure
+
+```text
+├── index.html          # Main Claude-parody layout & modals
+├── styles.css          # Warm parchment light / charcoal dark editorial theme
+└── js/
+    ├── data.js         # Models, styles, categories, slash commands & seed data
+    ├── flartifacts.js  # 7 interactive Flartifact widgets & mini-game
+    ├── engine.js       # Dynamic parody engine (dials, Flawjects, files, citations)
+    └── app.js          # Full UI controller, drag-and-drop, branching & localStorage
+```
 
 ## Disclaimer
 

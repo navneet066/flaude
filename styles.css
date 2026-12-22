@@ -1,0 +1,243 @@
+/* Flaude — Warm Editorial Design System (Parody of Claude.ai) */
+:root {
+  --background: #FAF9F5;
+  --content: #FFFFFF;
+  --card: #FFFFFF;
+  --sidebar: #F2F0E8;
+  --border: #DFDDD4;
+  --card-border: #E8E6DE;
+  --foreground: #141413;
+  --muted-foreground: #6B6860;
+  --placeholder: #9B978E;
+  --code-foreground: #282622;
+  --primary: #D97757;
+  --primary-foreground: #FFFFFF;
+  --secondary: #EFECE4;
+  --secondary-foreground: #141413;
+  --accent: #EAE6DC;
+  --link: #C56546;
+  --success: #2E7D5B;
+  --warning: #C07A28;
+  --error: #C0483E;
+}
+
+html.dark {
+  --background: #262624;
+  --content: #1F1E1D;
+  --card: #30302E;
+  --sidebar: #1F1E1D;
+  --border: #42413E;
+  --card-border: #3A3936;
+  --foreground: #EEECE2;
+  --muted-foreground: #A6A297;
+  --placeholder: #7D7A71;
+  --code-foreground: #E8E5DA;
+  --primary: #D97757;
+  --primary-foreground: #FFFFFF;
+  --secondary: #383835;
+  --secondary-foreground: #EEECE2;
+  --accent: #383835;
+  --link: #E38B6D;
+  --success: #52B788;
+  --warning: #E09F3E;
+  --error: #E57368;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.font-editorial {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, Cambria, 'Times New Roman', serif;
+  letter-spacing: -0.02em;
+}
+
+.font-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+}
+
+.brand-terracotta {
+  color: #D97757;
+}
+
+.bg-terracotta {
+  background-color: #D97757;
+}
+
+.bg-terracotta:hover {
+  background-color: #C56546;
+}
+
+.border-terracotta {
+  border-color: #D97757;
+}
+
+.composer-shell {
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.composer-shell:focus-within {
+  border-color: rgba(217, 119, 87, 0.7);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(217, 119, 87, 0.22);
+}
+
+.composer-shell.drag-over {
+  border-color: #D97757;
+  box-shadow: 0 0 0 3px rgba(217, 119, 87, 0.2);
+}
+
+@keyframes gentle-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes voice-bar {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+.animate-spin-slow {
+  animation: gentle-spin 4.5s linear infinite;
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 1.3s ease-in-out infinite;
+}
+
+.animate-fade-up {
+  animation: fade-up 0.2s ease-out both;
+}
+
+.voice-bar {
+  display: inline-block;
+  width: 2.5px;
+  height: 12px;
+  border-radius: 99px;
+  background-color: #D97757;
+  animation: voice-bar 0.75s ease-in-out infinite;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 128, 0.26);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(128, 128, 128, 0.45);
+}
+
+/* Editorial prose formatting */
+.flaude-prose p {
+  margin-bottom: 0.85rem;
+  line-height: 1.68;
+}
+
+.flaude-prose p:last-child {
+  margin-bottom: 0;
+}
+
+.flaude-prose h3 {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  font-size: 1.08rem;
+  font-weight: 600;
+  margin: 1rem 0 0.45rem;
+}
+
+.flaude-prose ul,
+.flaude-prose ol {
+  margin: 0.45rem 0 0.9rem 1.3rem;
+}
+
+.flaude-prose ul {
+  list-style-type: disc;
+}
+
+.flaude-prose ol {
+  list-style-type: decimal;
+}
+
+.flaude-prose li {
+  margin-bottom: 0.35rem;
+  line-height: 1.62;
+}
+
+.flaude-prose blockquote {
+  border-left: 2.5px solid #D97757;
+  padding-left: 0.9rem;
+  margin: 0.85rem 0;
+  font-style: italic;
+  color: var(--muted-foreground);
+}
+
+.flaude-prose code.inline-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86em;
+  padding: 0.12rem 0.38rem;
+  border-radius: 0.35rem;
+  background: var(--secondary);
+  color: var(--code-foreground);
+}
+
+.flaude-prose pre {
+  margin: 0.85rem 0;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: var(--sidebar);
+  border: 1px solid var(--border);
+}
+
+.cite-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  margin-left: 2px;
+  border-radius: 999px;
+  background: rgba(217, 119, 87, 0.16);
+  color: #D97757;
+  cursor: pointer;
+  vertical-align: super;
+  transition: background-color 0.15s ease;
+}
+
+.cite-pill:hover {
+  background: rgba(217, 119, 87, 0.3);
+}
+
+/* Desktop split-pane resizer */
+.split-resizer {
+  width: 5px;
+  cursor: col-resize;
+  background: transparent;
+  transition: background-color 0.15s ease;
+}
+
+.split-resizer:hover,
+.split-resizer.dragging {
+  background: rgba(217, 119, 87, 0.45);
+}
