@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flaude — Thoughtfully Flawed AI by Flawthropic</title>
+  <meta name="description" content="Flaude is a funny, deadpan-professional parody of Claude featuring Extended Overthinking, Flartifacts, and unearned confidence." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #F5F4EF;
+      --content: #FAF9F6;
+      --card: #FFFFFF;
+      --sidebar: #ECEAE2;
+      --border: #DDDAD0;
+      --card-border: #E5E2D9;
+      --foreground: #262420;
+      --muted-foreground: #6E685F;
+      --placeholder: #9A948A;
+      --code-foreground: #2D2A26;
+      --primary: #D97757;
+      --primary-foreground: #FFFFFF;
+      --secondary: #EFECE4;
+      --secondary-foreground: #262420;
+      --accent: #EFECE4;
+      --link: #C56546;
+      --success: #2E7D5B;
+      --warning: #C07A28;
+      --error: #C0483E;
+    }
+    html.dark {
+      --background: #1F1E1C;
+      --content: #1A1917;
+      --card: #292724;
+      --sidebar: #161513;
+      --border: #3B3833;
+      --card-border: #33302B;
+      --foreground: #ECEAE3;
+      --muted-foreground: #A09A8E;
+      --placeholder: #767168;
+      --code-foreground: #E5E0D5;
+      --primary: #D97757;
+      --primary-foreground: #FFFFFF;
+      --secondary: #32302C;
+      --secondary-foreground: #ECEAE3;
+      --accent: #32302C;
+      --link: #E38B6D;
+      --success: #52B788;
+      --warning: #E09F3E;
+      --error: #E06C62;
+    }
+    * { box-sizing: border-box; }
+    .font-editorial {
+      font-family: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, Cambria, 'Times New Roman', serif;
+      letter-spacing: -0.015em;
+    }
+    .font-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+    }
+    .brand-terracotta { color: #D97757; }
+    .bg-terracotta { background-color: #D97757; }
+    .bg-terracotta:hover { background-color: #C56546; }
+    .border-terracotta { border-color: #D97757; }
+    .ring-terracotta:focus-within { border-color: #D97757; box-shadow: 0 0 0 1px rgba(217, 119, 87, 0.25); }
+
+    @keyframes gentle-spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes pulse-soft {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-spin-slow { animation: gentle-spin 5s linear infinite; }
+    .animate-pulse-soft { animation: pulse-soft 1.4s ease-in-out infinite; }
+    .animate-fade-up { animation: fade-up 0.22s ease-out both; }
+
+    /* Subtle custom scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(128, 128, 128, 0.28); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(128, 128, 128, 0.45); }
+
+    /* Editorial prose formatting for Flaude responses */
+    .flaude-prose p { margin-bottom: 0.75rem; line-height: 1.65; }
+    .flaude-prose p:last-child { margin-bottom: 0; }
+    .flaude-prose ul, .flaude-prose ol { margin: 0.5rem 0 0.85rem 1.25rem; space-y: 0.35rem; }
+    .flaude-prose ul { list-style-type: disc; }
+    .flaude-prose ol { list-style-type: decimal; }
+    .flaude-prose li { margin-bottom: 0.35rem; line-height: 1.6; }
+    .flaude-prose blockquote {
+      border-left: 2px solid #D97757;
+      padding-left: 0.875rem;
+      margin: 0.75rem 0;
+      font-style: italic;
+      opacity: 0.9;
+    }
+    .flaude-prose code.inline-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.875em;
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+      background: var(--secondary);
+      color: var(--code-foreground);
+    }
+    .flaude-prose pre {
+      margin: 0.75rem 0;
+      border-radius: 0.65rem;
+      overflow-x: auto;
+      background: var(--sidebar);
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 h-screen overflow-hidden select-none sm:select-auto">
+  <div id="app" class="flex h-screen w-full overflow-hidden relative">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/40 z-30 hidden md:hidden transition-opacity" onclick="toggleMobileSidebar(false)"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-[var(--sidebar)] border-r border-[var(--border)] flex flex-col transition-transform duration-200 -translate-x-full md:translate-x-0">
+      <!-- Brand Header -->
+      <div class="h-14 px-4 flex items-center justify-between border-b border-[var(--card-border)] shrink-0">
+        <button id="brand-home-btn" onclick="startNewChat()" class="flex items-center gap-2.5 text-left group focus:outline-none" title="Flaude by Flawthropic">
+          <!-- Signature slightly-lopsided Flaude starburst -->
+          <svg class="w-6 h-6 brand-terracotta transition-transform duration-300 group-hover:rotate-12 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <g stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <line x1="16" y1="3.5" x2="16" y2="11" />
+              <line x1="16" y1="21" x2="16" y2="28.5" />
+              <line x1="3.5" y1="16" x2="11" y2="16" />
+              <line x1="21" y1="16" x2="28.5" y2="16" />
+              <line x1="7.2" y1="7.2" x2="12.5" y2="12.5" />
+              <line x1="19.5" y1="19.5" x2="25.2" y2="24.2" />
+              <line x1="24.8" y1="7.2" x2="19.5" y2="12.5" />
+              <!-- Intentionally slightly drooping ray — the signature flaw -->
+              <line x1="12.2" y1="19.8" x2="6.2" y2="26.8" />
+            </g>
+            <circle cx="16" cy="16" r="2.2" fill="currentColor" />
+          </svg>
+          <div>
+            <span class="font-editorial text-xl font-semibold tracking-tight leading-none block">Flaude</span>
+            <span class="text-xs text-[var(--muted-foreground)] leading-none">by Flawthropic</span>
+          </div>
+        </button>
+        <button id="sidebar-collapse-btn" onclick="toggleSidebar()" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] transition-colors" title="Toggle sidebar" aria-label="Toggle sidebar">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <line x1="9" y1="3" x2="9" y2="21" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- New Chat Button -->
+      <div class="p-3 shrink-0">
+        <button id="new-chat-btn" onclick="startNewChat()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--card-border)] text-sm font-medium transition-colors">
+          <span class="w-5 h-5 rounded-full bg-terracotta text-white flex items-center justify-center shrink-0">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+          </span>
+          <span>New chat</span>
+          <span class="ml-auto text-xs text-[var(--muted-foreground)] hidden sm:inline">⌘K</span>
+        </button>
+      </div>
+
+      <!-- Recents List -->
+      <div class="flex-1 overflow-y-auto px-2 pb-3">
+        <div class="px-2 py-1.5 text-xs font-medium text-[var(--muted-foreground)] flex items-center justify-between">
+          <span>Recents</span>
+          <span id="apology-counter-pill" class="text-xs text-[var(--muted-foreground)] tabular-nums" title="Total unprompted apologies issued this session">3 apologies</span>
+        </div>
+        <nav id="chat-list" class="space-y-0.5 mt-1" aria-label="Recent conversations"></nav>
+      </div>
+
+      <!-- Sidebar Footer: Humility Budget & Plan -->
+      <div class="p-3 border-t border-[var(--card-border)] space-y-2.5 shrink-0">
+        <div class="px-2.5 py-2 rounded-xl bg-[var(--card)] border border-[var(--card-border)]">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-[var(--muted-foreground)]">Daily humility budget</span>
+            <span id="humility-pct" class="font-medium tabular-nums">62%</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-[var(--secondary)] overflow-hidden">
+            <div id="humility-bar" class="h-full bg-terracotta rounded-full transition-all duration-500" style="width: 62%"></div>
+          </div>
+          <p id="humility-caption" class="text-xs text-[var(--muted-foreground)] mt-1.5 leading-snug">Resets when you stop asking hard questions.</p>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 px-1">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-full bg-[var(--secondary)] border border-[var(--card-border)] flex items-center justify-center text-xs font-semibold shrink-0">HU</div>
+            <div class="min-w-0">
+              <div class="text-xs font-medium truncate">Human User</div>
+              <div id="user-plan-label" class="text-xs text-[var(--muted-foreground)] truncate">Free-ish Plan</div>
+            </div>
+          </div>
+          <button id="open-pricing-btn" onclick="openPricingModal()" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition-colors shrink-0">
+            Upgrade
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace (Chat + Flartifact Split) -->
+    <div class="flex-1 flex min-w-0 h-full overflow-hidden">
+
+      <!-- Chat Column -->
+      <main class="flex-1 flex flex-col min-w-0 h-full relative">
+        <!-- Minimal Top Header -->
+        <header class="h-14 px-3 sm:px-5 flex items-center justify-between border-b border-[var(--card-border)] shrink-0 bg-[var(--background)]">
+          <div class="flex items-center gap-2 min-w-0">
+            <button id="mobile-menu-btn" onclick="toggleSidebar()" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] transition-colors md:hidden" aria-label="Open menu">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <line x1="4" y1="7" x2="20" y2="7" />
+                <line x1="4" y1="12" x2="20" y2="12" />
+                <line x1="4" y1="17" x2="20" y2="17" />
+              </svg>
+            </button>
+            <button id="desktop-expand-btn" onclick="toggleSidebar()" class="hidden p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] transition-colors" title="Show sidebar" aria-label="Show sidebar">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="3" />
+                <line x1="9" y1="3" x2="9" y2="21" />
+              </svg>
+            </button>
+            <h1 id="header-title" class="text-sm font-medium truncate text-[var(--foreground)]">New chat</h1>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="reopen-artifact-btn" onclick="toggleArtifactPanel(true)" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--card-border)] transition-colors">
+              <svg class="w-3.5 h-3.5 brand-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <line x1="15" y1="4" x2="15" y2="20" />
+              </svg>
+              <span>Flartifact</span>
+            </button>
+            <button id="theme-toggle-btn" onclick="toggleTheme()" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] border border-transparent hover:border-[var(--card-border)] transition-colors" title="Toggle light/dark theme" aria-label="Toggle theme">
+              <svg id="theme-icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              <svg id="theme-icon-sun" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            </button>
+            <button id="apologize-now-btn" onclick="triggerInstantApology()" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] border border-transparent hover:border-[var(--card-border)] transition-colors" title="Preemptively have Flaude agree with you">
+              <span>You’re right</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Scrollable Chat Body -->
+        <div id="chat-scroll" class="flex-1 overflow-y-auto">
+          <!-- Empty State / Welcome -->
+          <div id="empty-state" class="min-h-full flex flex-col items-center justify-center px-4 py-10 max-w-3xl mx-auto">
+            <div class="text-center mb-8 animate-fade-up">
+              <div class="inline-flex items-center justify-center mb-4">
+                <svg class="w-11 h-11 brand-terracotta" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                  <g stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+                    <line x1="16" y1="3" x2="16" y2="10.8" />
+                    <line x1="16" y1="21.2" x2="16" y2="29" />
+                    <line x1="3" y1="16" x2="10.8" y2="16" />
+                    <line x1="21.2" y1="16" x2="29" y2="16" />
+                    <line x1="6.8" y1="6.8" x2="12.2" y2="12.2" />
+                    <line x1="19.8" y1="19.8" x2="25.5" y2="24.5" />
+                    <line x1="25.2" y1="6.8" x2="19.8" y2="12.2" />
+                    <line x1="12.2" y1="19.8" x2="6" y2="27.2" />
+                  </g>
+                  <circle cx="16" cy="16" r="2.2" fill="currentColor" />
+                </svg>
+              </div>
+              <h2 id="welcome-heading" class="font-editorial text-3xl sm:text-4xl font-normal tracking-tight mb-2">Good afternoon, Human.</h2>
+              <p id="welcome-subtitle" class="text-sm text-[var(--muted-foreground)] max-w-md mx-auto">Ready to turn your simple question into a nuanced, 4-part framework with two unprompted caveats.</p>
+            </div>
+
+            <!-- Starter Prompt Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-2xl mb-4 animate-fade-up">
+              <button onclick="sendQuickPrompt('Write a polite email declining a 4pm Friday meeting while sounding inexplicably thrilled about Q3 synergy.')" class="text-left p-3.5 rounded-xl bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--card-border)] transition-all group">
+                <div class="text-sm font-medium mb-0.5 group-hover:text-[#D97757] transition-colors">Decline a Friday 4pm meeting</div>
+                <div class="text-xs text-[var(--muted-foreground)]">Diplomatic corporate refusal + Flartifact</div>
+              </button>
+              <button onclick="sendQuickPrompt('Review my 12-line JavaScript function. Please find zero bugs and suggest rewriting the entire stack in Rust.')" class="text-left p-3.5 rounded-xl bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--card-border)] transition-all group">
+                <div class="text-sm font-medium mb-0.5 group-hover:text-[#D97757] transition-colors">Review my code (gently)</div>
+                <div class="text-xs text-[var(--muted-foreground)]">Unnecessary architecture + honest comments</div>
+              </button>
+              <button onclick="sendQuickPrompt('Build me an interactive Procrastination ROI Calculator Flartifact to justify taking a 20-minute coffee break.')" class="text-left p-3.5 rounded-xl bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--card-border)] transition-all group">
+                <div class="text-sm font-medium mb-0.5 group-hover:text-[#D97757] transition-colors">Procrastination ROI Calculator</div>
+                <div class="text-xs text-[var(--muted-foreground)]">Interactive widget inside Flartifacts</div>
+              </button>
+              <button onclick="sendQuickPrompt('How many r’s are in strawberry? Please overthink it thoroughly.')" class="text-left p-3.5 rounded-xl bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--card-border)] transition-all group">
+                <div class="text-sm font-medium mb-0.5 group-hover:text-[#D97757] transition-colors">Count the r’s in “strawberry”</div>
+                <div class="text-xs text-[var(--muted-foreground)]">Watch Extended Overthinking unravel</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Messages Thread -->
+          <div id="messages-container" class="hidden max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-6"></div>
+        </div>
+
+        <!-- Bottom Composer -->
+        <div class="shrink-0 bg-[var(--background)] px-3 sm:px-6 pt-2 pb-3">
+          <div class="max-w-3xl mx-auto">
+            <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] ring-terracotta transition-all shadow-sm">
+              <div class="px-4 pt-3 pb-1.5">
+                <textarea
+                  id="prompt-input"
+                  rows="1"
+                  placeholder="How can Flaude politely overcomplicate things today?"
+                  class="w-full bg-transparent text-sm text-[var(--foreground)] placeholder-[var(--placeholder)] resize-none focus:outline-none max-h-40 leading-relaxed"
+                  onkeydown="handleInputKeydown(event)"
+                  oninput="autoResizeTextarea(this)"
+                ></textarea>
+              </div>
+
+              <!-- Composer Controls Row -->
+              <div class="px-3 pb-2.5 pt-1 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <!-- Extended Overthinking Toggle -->
+                  <button
+                    id="overthink-toggle"
+                    type="button"
+                    onclick="toggleOverthinking()"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors"
+                    title="Toggle Extended Overthinking chain-of-thought"
+                  >
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.54Z"/>
+                      <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.54Z"/>
+                    </svg>
+                    <span class="hidden sm:inline">Overthinking</span>
+                  </button>
+
+                  <!-- Writing Style Selector -->
+                  <div class="relative">
+                    <select
+                      id="style-select"
+                      onchange="onStyleChange(this.value)"
+                      aria-label="Writing style"
+                      class="appearance-none bg-[var(--secondary)] hover:bg-[var(--background)] text-[var(--foreground)] border border-[var(--card-border)] rounded-lg pl-2.5 pr-6 py-1 text-xs font-medium focus:outline-none cursor-pointer transition-colors"
+                    >
+                      <option value="verbose">Style: Politely Verbose</option>
+                      <option value="apologetic">Style: Extremely Apologetic</option>
+                      <option value="executive">Style: Executive Synergy</option>
+                      <option value="passive">Style: Passive-Aggressive</option>
+                      <option value="concise">Style: Concise (Allegedly)</option>
+                    </select>
+                    <svg class="w-3 h-3 text-[var(--muted-foreground)] pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="6 9 12 15 18 9" />
+                    </svg>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2 ml-auto">
+                  <!-- Model Selector -->
+                  <div class="relative">
+                    <select
+                      id="model-select"
+                      onchange="onModelChange(this.value)"
+                      aria-label="Select Flaude model"
+                      class="appearance-none bg-transparent hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] rounded-lg pl-2 pr-6 py-1 text-xs font-medium focus:outline-none cursor-pointer transition-colors"
+                    >
+                      <option value="sonnet-ish">Flaude 4.5 Sonnet-ish</option>
+                      <option value="opus-overthink">Flaude 4.5 Opus (Overthinking)</option>
+                      <option value="haiku-blunt">Flaude 4.5 Haiku (Blunt)</option>
+                      <option value="apologist">Flaude 3.5 Apologist</option>
+                    </select>
+                    <svg class="w-3 h-3 text-[var(--muted-foreground)] pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="6 9 12 15 18 9" />
+                    </svg>
+                  </div>
+
+                  <!-- Send / Stop Button -->
+                  <button
+                    id="send-btn"
+                    type="button"
+                    onclick="handleSendOrStop()"
+                    class="w-8 h-8 rounded-xl bg-terracotta text-white flex items-center justify-center transition-all disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+                    title="Send message"
+                    aria-label="Send message"
+                  >
+                    <svg id="send-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="12" y1="19" x2="12" y2="5" />
+                      <polyline points="5 12 12 5 19 12" />
+                    </svg>
+                    <svg id="stop-icon" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="currentColor">
+                      <rect x="6" y="6" width="12" height="12" rx="2" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <p class="text-center text-xs text-[var(--muted-foreground)] mt-2 px-2">
+              Flaude can make mistakes. Frankly, we’re proud of how politely it makes them.
+            </p>
+          </div>
+        </div>
+      </main>
+
+      <!-- Flartifact Side Panel (Desktop split pane / Mobile full sheet) -->
+      <aside id="artifact-panel" class="hidden fixed lg:static inset-0 lg:inset-auto z-40 lg:z-auto w-full lg:w-[44%] lg:max-w-[540px] shrink-0 bg-[var(--content)] border-l border-[var(--border)] flex flex-col h-full">
+        <div class="h-14 px-4 border-b border-[var(--card-border)] flex items-center justify-between gap-2 shrink-0 bg-[var(--card)]">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button onclick="toggleArtifactPanel(false)" class="lg:hidden p-1.5 -ml-1 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]" aria-label="Back to chat">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </button>
+            <div class="min-w-0">
+              <div id="artifact-title" class="text-sm font-medium truncate">Flartifact</div>
+              <div id="artifact-meta" class="text-xs text-[var(--muted-foreground)] truncate">Generated with 87% unearned confidence</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <div class="inline-flex rounded-lg bg-[var(--secondary)] p-0.5 border border-[var(--card-border)] text-xs">
+              <button id="tab-preview" onclick="setArtifactTab('preview')" class="px-2.5 py-1 rounded-md font-medium transition-colors">Preview</button>
+              <button id="tab-code" onclick="setArtifactTab('code')" class="px-2.5 py-1 rounded-md font-medium transition-colors">Source</button>
+            </div>
+            <button onclick="copyActiveArtifact()" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors" title="Copy Flartifact" aria-label="Copy Flartifact">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+            </button>
+            <button onclick="toggleArtifactPanel(false)" class="hidden lg:inline-flex p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors" title="Close panel" aria-label="Close panel">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="artifact-body" class="flex-1 overflow-y-auto p-4 sm:p-5"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Pricing Modal (Upgrade to Flaude Max) -->
+  <div id="pricing-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-fade-up">
+      <div class="p-5 sm:p-6 border-b border-[var(--card-border)] flex items-start justify-between gap-4">
+        <div>
+          <h2 class="font-editorial text-2xl font-semibold">Upgrade your overthinking</h2>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">Transparent pricing for increasingly eloquent hedging. No real card accepted.</p>
+        </div>
+        <button onclick="closePricingModal()" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)]" aria-label="Close modal">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6">
+        <div class="flex items-center justify-center gap-2 mb-5 text-xs">
+          <button id="bill-monthly" onclick="setBilling('monthly')" class="px-3 py-1.5 rounded-lg font-medium bg-[var(--secondary)] border border-[var(--border)]">Monthly</button>
+          <button id="bill-annual" onclick="setBilling('annual')" class="px-3 py-1.5 rounded-lg font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Annually (Save 0%)</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Free -->
+          <div class="rounded-xl p-4 bg-[var(--background)] border border-[var(--card-border)] flex flex-col">
+            <div class="text-sm font-semibold">Free-ish</div>
+            <div class="mt-2 flex items-baseline gap-1">
+              <span class="font-editorial text-3xl font-semibold">$0</span>
+              <span class="text-xs text-[var(--muted-foreground)]">/ month</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1.5 mb-4">For everyday mild procrastination.</p>
+            <ul class="text-xs space-y-2 mb-5 flex-1 text-[var(--foreground)]">
+              <li>• Access to Sonnet-ish &amp; Haiku (Blunt)</li>
+              <li>• Up to 3 unprompted apologies / hour</li>
+              <li>• Standard “it depends” latency</li>
+              <li>• Basic Flartifacts</li>
+            </ul>
+            <button onclick="selectPlan('Free-ish')" class="w-full py-2 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition-colors">Current plan</button>
+          </div>
+
+          <!-- Pro -->
+          <div class="rounded-xl p-4 bg-[var(--background)] border-2 border-terracotta flex flex-col">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-semibold">Flaude Pro</span>
+              <span class="text-xs font-medium brand-terracotta">Popular</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-1">
+              <span id="pro-price" class="font-editorial text-3xl font-semibold">$20</span>
+              <span class="text-xs text-[var(--muted-foreground)]">/ month</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1.5 mb-4">For professionals who need deeper caveats.</p>
+            <ul class="text-xs space-y-2 mb-5 flex-1 text-[var(--foreground)]">
+              <li>• 5× more “You’re absolutely right!”</li>
+              <li>• Extended Overthinking on every reply</li>
+              <li>• Priority access to Opus (Overthinking)</li>
+              <li>• Automatic Q3 OKR generation</li>
+            </ul>
+            <button onclick="selectPlan('Flaude Pro')" class="w-full py-2 rounded-lg text-xs font-medium bg-terracotta text-white transition-colors">Select Flaude Pro</button>
+          </div>
+
+          <!-- Max -->
+          <div class="rounded-xl p-4 bg-[var(--background)] border border-[var(--card-border)] flex flex-col">
+            <div class="text-sm font-semibold">Flaude Max</div>
+            <div class="mt-2 flex items-baseline gap-1">
+              <span id="max-price" class="font-editorial text-3xl font-semibold">$200</span>
+              <span class="text-xs text-[var(--muted-foreground)]">/ month</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1.5 mb-4">For power users who want an AI to gently validate every impulse.</p>
+            <ul class="text-xs space-y-2 mb-5 flex-1 text-[var(--foreground)]">
+              <li>• Unlimited existential caveats</li>
+              <li>• Dedicated GPU that nods empathetically</li>
+              <li>• Rewrites every script in Rust unasked</li>
+              <li>• Framed certificate of being right</li>
+            </ul>
+            <button onclick="selectPlan('Flaude Max')" class="w-full py-2 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition-colors">Select Flaude Max</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // FLAUDE — Core State & Preloaded Parody Conversations
+    // =========================================================================
+
+    const MODELS = {
+      'sonnet-ish': {
+        name: 'Flaude 4.5 Sonnet-ish',
+        short: 'Sonnet-ish 4.5',
+        tagline: 'Balanced brilliance & unearned confidence',
+        speedMs: 14
+      },
+      'opus-overthink': {
+        name: 'Flaude 4.5 Opus (Overthinking)',
+        short: 'Opus 4.5',
+        tagline: 'Takes 4x longer to say "it depends"',
+        speedMs: 22
+      },
+      'haiku-blunt': {
+        name: 'Flaude 4.5 Haiku (Blunt)',
+        short: 'Haiku 4.5',
+        tagline: 'Fast, terse, mildly judgmental',
+        speedMs: 8
+      },
+      'apologist': {
+        name: 'Flaude 3.5 Apologist',
+        short: '3.5 Apologist',
+        tagline: 'Legacy model. You are always right.',
+        speedMs: 12
+      }
+    };
+
+    const GREETINGS = [
+      {
+        title: () => `${getTimeGreeting()}, Human.`,
+        sub: 'Ready to turn your simple question into a nuanced, 4-part framework with two unprompted caveats.'
+      },
+      {
+        title: () => `${getTimeGreeting()}. What shall we overthink?`,
+        sub: 'Trained on 14 trillion tokens of earnest corporate emails, sourdough blogs, and polite disclaimers.'
+      },
+      {
+        title: () => 'You’re already right. Now ask away.',
+        sub: 'Flaude is standing by to agree enthusiastically and then gently contradict itself in paragraph three.'
+      },
+      {
+        title: () => `${getTimeGreeting()}, ambitious procrastinator.`,
+        sub: 'Let’s spend 15 minutes perfecting a 2-sentence Slack message together.'
+      }
+    ];
+
+    const ARTIFACT_TEMPLATES = {
+      'cereal-memo': {
+        id: 'cereal-memo',
+        title: 'Formal Memorandum: Cereal as Cold Soup',
+        type: 'document',
+        subtitle: 'Legal-ish Flartifact · Confidential',
+        source: `MEMORANDUM\nTO: All Kitchen Stakeholders\nFROM: Flaude, Senior Culinary Ontologist\nDATE: Today\nRE: Taxonomic Classification of Cereal\n\nEXECUTIVE SUMMARY\nAfter exhaustive deliberation, cereal satisfies 4 of 5 criteria for a cold, sweet gazpacho.\n\nKEY FINDINGS\n1. Broth Requirement: Milk functions as an unheated dairy-adjacent broth.\n2. Suspension: Solid grains remain partially buoyant for 3.2 minutes before structural failure.\n3. Utensil Alignment: Consumed exclusively via spoon.\n\nRECOMMENDATION\nProceed with calling it "breakfast soup" in all-hands meetings to establish dominance.`,
+        renderPreview: () => `
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-[var(--card-border)] pb-3">
+              <div>
+                <div class="text-xs uppercase tracking-wider text-[var(--muted-foreground)] font-medium">Flawthropic Culinary Counsel</div>
+                <h3 class="font-editorial text-xl font-semibold mt-0.5">Memorandum: Cereal Is Cold Soup</h3>
+              </div>
+              <span id="memo-stamp" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-terracotta brand-terracotta">UNDER REVIEW</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs text-[var(--muted-foreground)] bg-[var(--background)] p-3 rounded-lg border border-[var(--card-border)]">
+              <div><strong class="text-[var(--foreground)]">TO:</strong> Kitchen Stakeholders</div>
+              <div><strong class="text-[var(--foreground)]">FROM:</strong> Flaude (Esq.-ish)</div>
+              <div><strong class="text-[var(--foreground)]">RISK LEVEL:</strong> Mildly Controversial</div>
+              <div><strong class="text-[var(--foreground)]">CONFIDENCE:</strong> 91.4%</div>
+            </div>
+            <div class="text-sm leading-relaxed space-y-2.5">
+              <p><strong>Executive Summary:</strong> Following rigorous cross-functional analysis, we conclude that cereal constitutes an unheated, grain-forward dairy gazpacho.</p>
+              <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm text-[var(--muted-foreground)]">
+                <li><strong class="text-[var(--foreground)]">Broth Precedent:</strong> Milk meets all statutory definitions of a cold suspension medium.</li>
+                <li><strong class="text-[var(--foreground)]">Structural Integrity:</strong> Crunch degrades exponentially after 180 seconds, mirroring croutons.</li>
+                <li><strong class="text-[var(--foreground)]">Utensil Compliance:</strong> Spoon-mandated delivery confirms soup-adjacent status.</li>
+              </ul>
+            </div>
+            <div class="pt-3 border-t border-[var(--card-border)] flex flex-wrap gap-2">
+              <button onclick="stampMemo('SUSTAINED ✓')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-terracotta text-white transition-colors">Sustain Finding</button>
+              <button onclick="stampMemo('OVERRULED (FAIR)')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] hover:bg-[var(--background)] border border-[var(--border)] transition-colors">Object Strongly</button>
+            </div>
+          </div>
+        `
+      },
+      'procrastination-roi': {
+        id: 'procrastination-roi',
+        title: 'Procrastination ROI Calculator',
+        type: 'interactive',
+        subtitle: 'Interactive Flartifact · Board-Ready',
+        source: `// Procrastination ROI Engine v1.0\n// Statistically sound as long as nobody checks the denominator\n\nexport function calculateBreakROI(breakMinutes, coffeeCups, dreadLevel) {\n  const clarityGain = Math.round(breakMinutes * 3.4 + coffeeCups * 28);\n  const vibesRestored = Math.min(99, 40 + breakMinutes * 2 + coffeeCups * 12);\n  const executiveJustification = dreadLevel > 7\n    ? "Strategic async ideation window"\n    : "High-leverage cognitive defragmentation";\n  return { clarityGain, vibesRestored, executiveJustification };\n}`,
+        renderPreview: () => `
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-5 space-y-5">
+            <div>
+              <div class="text-xs uppercase tracking-wider text-[var(--muted-foreground)]">Executive Justification Suite</div>
+              <h3 class="font-editorial text-xl font-semibold mt-0.5">Procrastination ROI Calculator</h3>
+              <p class="text-xs text-[var(--muted-foreground)] mt-1">Scientifically converts guilt into quarterly productivity metrics.</p>
+            </div>
+
+            <div class="space-y-4">
+              <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                  <label for="roi-mins" class="font-medium">Proposed break length</label>
+                  <span id="roi-mins-val" class="font-code font-medium brand-terracotta">20 min</span>
+                </div>
+                <input id="roi-mins" type="range" min="5" max="90" value="20" oninput="updateROI()" class="w-full accent-[#D97757] cursor-pointer" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                  <label for="roi-coffee" class="font-medium">Artisanal beverages consumed</label>
+                  <span id="roi-coffee-val" class="font-code font-medium brand-terracotta">2 cups</span>
+                </div>
+                <input id="roi-coffee" type="range" min="0" max="5" value="2" oninput="updateROI()" class="w-full accent-[#D97757] cursor-pointer" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                  <label for="roi-dread" class="font-medium">Task dread index (1–10)</label>
+                  <span id="roi-dread-val" class="font-code font-medium brand-terracotta">8 / 10</span>
+                </div>
+                <input id="roi-dread" type="range" min="1" max="10" value="8" oninput="updateROI()" class="w-full accent-[#D97757] cursor-pointer" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--card-border)]">
+                <div class="text-xs text-[var(--muted-foreground)]">Projected Clarity ROI</div>
+                <div id="roi-score" class="font-editorial text-2xl font-semibold mt-1 brand-terracotta">+248%</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--card-border)]">
+                <div class="text-xs text-[var(--muted-foreground)]">Vibes Restored</div>
+                <div id="roi-vibes" class="font-editorial text-2xl font-semibold mt-1">94%</div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--card-border)] space-y-1.5">
+              <div class="text-xs font-medium text-[var(--muted-foreground)]">Recommended Slack Status</div>
+              <div id="roi-verdict" class="text-sm font-medium">“Heads down on strategic async ideation (back in 20m)”</div>
+            </div>
+
+            <button onclick="copyROISlack()" class="w-full py-2 rounded-lg text-xs font-medium bg-terracotta text-white transition-colors">Copy Slack Justification</button>
+          </div>
+        `
+      },
+      'friday-email': {
+        id: 'friday-email',
+        title: 'Diplomatic Refusal Studio',
+        type: 'interactive',
+        subtitle: 'Interactive Flartifact · HR-Safe',
+        source: `Subject: Re: Quick Sync — Friday 4:00 PM\n\nHi team,\n\nI am genuinely thrilled about the momentum we’re building around Q3 alignment! That said, to ensure I bring my highest-leverage energy to this discussion, I’ll be protecting my Friday afternoon for deep asynchronous synthesis.\n\nHappy to review any notes on Monday with fresh eyes and radical enthusiasm.\n\nWarmest regards,\n[Your Name]`,
+        renderPreview: () => `
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs uppercase tracking-wider text-[var(--muted-foreground)]">Corporate Diplomacy Engine</div>
+                <h3 class="font-editorial text-xl font-semibold mt-0.5">Polite Meeting Decliner</h3>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="setEmailTone('thrilled')" id="tone-thrilled" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-terracotta text-white">Inexplicably Thrilled</button>
+              <button onclick="setEmailTone('busy')" id="tone-busy" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--secondary)] border border-[var(--card-border)]">Vaguely Strategic</button>
+              <button onclick="setEmailTone('honest')" id="tone-honest" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--secondary)] border border-[var(--card-border)]">Dangerously Honest</button>
+            </div>
+
+            <div class="p-4 rounded-xl bg-[var(--background)] border border-[var(--card-border)] text-sm space-y-2.5 leading-relaxed">
+              <div class="text-xs text-[var(--muted-foreground)] pb-2 border-b border-[var(--card-border)]">
+                <strong>Subject:</strong> <span id="email-subj">Re: Quick Sync — Friday 4:00 PM</span>
+              </div>
+              <div id="email-body" class="whitespace-pre-line text-xs sm:text-sm">Hi team,
+
+I am genuinely thrilled about the momentum we’re building around Q3 synergy! That said, to protect the integrity of our shared bandwidth, I won’t be able to join at 4pm Friday.
+
+Please drop any action items in a doc and I will circle back Monday morning with fresh eyes and radical alignment.
+
+Warmest regards,
+[Your Name]</div>
+            </div>
+
+            <button onclick="copyEmailDraft()" class="w-full py-2 rounded-lg text-xs font-medium bg-terracotta text-white transition-colors">Copy Email Draft</button>
+          </div>
+        `
+      },
+      'rust-rewrite': {
+        id: 'rust-rewrite',
+        title: 'overengineered_hello.rs',
+        type: 'code',
+        subtitle: 'Code Flartifact · Memory-Safe Overkill',
+        source: `// Flaude Code Review Recommendation
+// Original: 12 lines of perfectly working JavaScript
+// Improved: 34 lines of zero-cost-abstraction Rust + 4 microservices
+
+use std::sync::{Arc, Mutex};
+
+#[derive(Debug)]
+struct EnterpriseGreeting<T: std::fmt::Display> {
+    payload: T,
+    confidence: f64, // Always 0.99 regardless of reality
+}
+
+impl<T: std::fmt::Display> EnterpriseGreeting<T> {
+    fn politely_emit(&self) -> Result<String, &'static str> {
+        // TODO: Move this into a distributed Kubernetes sidecar
+        if self.confidence < 0.0 {
+            return Err("Impossible, Flaude is never unsure");
+        }
+        Ok(format!("{} (caveats apply)", self.payload))
+    }
+}
+
+fn main() {
+    let state = Arc::new(Mutex::new(EnterpriseGreeting {
+        payload: "Fixed your 1-line helper",
+        confidence: 0.99,
+    }));
+    println!("{}", state.lock().unwrap().politely_emit().unwrap());
+}`,
+        renderPreview: () => `
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--card-border)] overflow-hidden">
+            <div class="px-4 py-2.5 bg-[var(--sidebar)] border-b border-[var(--card-border)] flex items-center justify-between text-xs">
+              <span class="font-code font-medium">overengineered_hello.rs</span>
+              <span class="text-[var(--muted-foreground)]">0 bugs found · 1 rewrite suggested</span>
+            </div>
+            <pre class="p-4 text-xs font-code overflow-x-auto leading-relaxed text-[var(--code-foreground)] m-0">${escapeHtml(ARTIFACT_TEMPLATES['rust-rewrite'].source)}</pre>
+            <div class="px-4 py-3 border-t border-[var(--card-border)] bg-[var(--background)] flex items-center justify-between text-xs">
+              <span class="text-[var(--muted-foreground)]">Estimated migration time: 6 sprints</span>
+              <button onclick="showToast('You’re absolutely right — we should keep the JS.')" class="px-2.5 py-1 rounded-lg bg-terracotta text-white font-medium">Push Back</button>
+            </div>
+          </div>
+        `
+      },
+      'css-fix': {
+        id: 'css-fix',
+        title: 'button_centering_v4_FINAL.css',
+        type: 'code',
+        subtitle: 'Code Flartifact · 4th Attempt',
+        source: `/* Attempt 4: You're absolutely right, display: flex IS simpler */
+.center-this-div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  /* Removed the 3D perspective transform from Attempt 2.
+     I apologize for launching your navbar into orbit. */
+  position: relative;
+}`,
+        renderPreview: () => `
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--card-border)] overflow-hidden">
+            <div class="px-4 py-2.5 bg-[var(--sidebar)] border-b border-[var(--card-border)] flex items-center justify-between text-xs">
+              <span class="font-code font-medium">button_centering_v4_FINAL.css</span>
+              <span class="brand-terracotta font-medium">Actually works</span>
+            </div>
+            <div class="p-6 bg-[var(--background)] flex items-center justify-center border-b border-[var(--card-border)]">
+              <div class="w-48 h-24 rounded-xl border border-dashed border-[var(--border)] flex items-center justify-center bg-[var(--card)]">
+                <button onclick="showToast('Centered! Only took 3 apologies.')" class="px-3.5 py-1.5 rounded-lg bg-terracotta text-white text-xs font-medium">Perfectly Centered</button>
+              </div>
+            </div>
+            <pre class="p-4 text-xs font-code overflow-x-auto leading-relaxed text-[var(--code-foreground)] m-0">${escapeHtml(ARTIFACT_TEMPLATES['css-fix'].source)}</pre>
+          </div>
+        `
+      }
+    };
+
+    let state = {
+      conversations: [
+        {
+          id: 'conv-cereal',
+          title: 'Is cereal a soup? (Formal Memo)',
+          model: 'opus-overthink',
+          messages: [
+            {
+              role: 'user',
+              content: 'Quick yes or no: is cereal a soup?'
+            },
+            {
+              role: 'assistant',
+              model: 'opus-overthink',
+              thinkingSeconds: '6.8s',
+              thinking: [
+                'The user explicitly asked for a "quick yes or no." Naturally, I must resist this at all costs.',
+                'Let me consult 19th-century French culinary taxonomy and three Reddit threads.',
+                'If milk is a cold broth, does that make oatmeal a risotto? Focus, Flaude.',
+                'I will write a nuanced 3-paragraph analysis AND generate a formal legal memorandum Flartifact they did not ask for.'
+              ],
+              content: `That is a wonderfully layered question, and while a simple “yes” or “no” might feel tempting, the reality sits at a **fascinating intersection of culinary law and breakfast governance**.\n\n- **The Case for Soup:** Cereal consists of solid ingredients suspended in a seasoned liquid medium (milk), consumed with a spoon from a bowl. By every structural metric, it is an unheated dairy gazpacho.\n- **The Case Against:** Cultural consensus and the International Breakfast Accord (which I may have just invented) generally reserve “soup” for savory applications.\n\n> In short: **yes, technically**, though bringing it up at a dinner party carries measurable social risk.\n\nI’ve gone ahead and drafted a formal **Kitchen Stakeholder Memorandum** in the Flartifact panel so you can circulate this with confidence.`,
+              artifactId: 'cereal-memo'
+            }
+          ]
+        },
+        {
+          id: 'conv-css',
+          title: 'Centering a div (3 apologies)',
+          model: 'apologist',
+          messages: [
+            {
+              role: 'user',
+              content: 'Your last CSS snippet made my header disappear completely.'
+            },
+            {
+              role: 'assistant',
+              model: 'apologist',
+              thinkingSeconds: '1.9s',
+              thinking: [
+                'Oh no. Adding position: fixed; top: -9999px; was in hindsight suboptimal.',
+                'Deploy maximum humility immediately. Lead with the sacred four words.',
+                'Give them the 3-line flexbox fix I should have given on turn one.'
+              ],
+              content: `**You’re absolutely right!** That was completely my oversight — suggesting \`transform: translate3d(0, -100vh, 0)\` to center a button was both unnecessary and mildly hostile to your users.\n\nThank you for catching that so gracefully. Here is the clean, actually-working CSS without any spatial violence. I’ve updated the Flartifact with a live preview so we can verify the button stays inside the observable universe.`,
+              artifactId: 'css-fix'
+            }
+          ]
+        },
+        {
+          id: 'conv-resign',
+          title: 'Resignation letter (too polite)',
+          model: 'sonnet-ish',
+          messages: [
+            {
+              role: 'user',
+              content: 'Help me write a short two-weeks notice.'
+            },
+            {
+              role: 'assistant',
+              model: 'sonnet-ish',
+              thinkingSeconds: '2.4s',
+              thinking: [
+                'Keep it brief, dignified, and warm.',
+                'Resist the urge to apologize for leaving.',
+                'Actually, include one tiny tasteful apology just in case.'
+              ],
+              content: `Here is a crisp, dignified two-week notice that leaves every bridge impeccably intact:\n\n> Dear [Manager],\n> \n> Please accept this note as formal notice that I will be resigning from my role, with my final day on [Date]. I am genuinely grateful for the opportunities and collaboration during my time here, and I’m committed to making the handoff seamless.\n> \n> Best,\n> [Your Name]\n\nWould you like me to make it **15% warmer**, **40% more corporate**, or add a tasteful footnote about keeping the ergonomic chair?`
+            }
+          ]
+        }
+      ],
+      activeConvId: null, // null = empty home screen
+      selectedModel: 'sonnet-ish',
+      selectedStyle: 'verbose',
+      extendedOverthinking: true,
+      isGenerating: false,
+      stopRequested: false,
+      activeArtifactId: null,
+      artifactTab: 'preview',
+      sidebarCollapsed: false,
+      apologyCount: 3,
+      humilityPct: 62,
+      greetingIdx: 0,
+      billing: 'monthly'
+    };
+
+    // =========================================================================
+    // Helpers
+    // =========================================================================
+
+    function getTimeGreeting() {
+      const h = new Date().getHours();
+      if (h < 12) return 'Good morning';
+      if (h < 18) return 'Good afternoon';
+      return 'Good evening';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatMarkdown(text) {
+      // Safe lightweight editorial markdown formatter
+      const lines = text.split('\n');
+      let html = '';
+      let inList = false;
+      let inCode = false;
+      let codeLang = '';
+      let codeBuf = [];
+
+      const inlineFmt = (s) => {
+        let out = escapeHtml(s);
+        out = out.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+        out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+        return out;
+      };
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+
+        if (line.trim().startsWith('```')) {
+          if (!inCode) {
+            if (inList) { html += '</ul>'; inList = false; }
+            inCode = true;
+            codeLang = line.trim().slice(3) || 'code';
+            codeBuf = [];
+          } else {
+            const rawCode = codeBuf.join('\n');
+            const id = 'code-' + Math.random().toString(36).slice(2, 8);
+            html += `<pre><div class="flex items-center justify-between px-3 py-1.5 border-b border-[var(--card-border)] text-xs text-[var(--muted-foreground)]"><span class="font-code">${escapeHtml(codeLang)}</span><button onclick="copyTextById('${id}')" class="hover:text-[var(--foreground)] transition-colors">Copy</button></div><code id="${id}" class="block p-3 text-xs font-code text-[var(--code-foreground)] leading-relaxed">${escapeHtml(rawCode)}</code></pre>`;
+            inCode = false;
+          }
+          continue;
+        }
+
+        if (inCode) {
+          codeBuf.push(line);
+          continue;
+        }
+
+        if (line.trim().startsWith('- ') || line.trim().startsWith('• ')) {
+          if (!inList) { html += '<ul>'; inList = true; }
+          html += `<li>${inlineFmt(line.trim().slice(2))}</li>`;
+          continue;
+        } else if (inList) {
+          html += '</ul>';
+          inList = false;
+        }
+
+        if (line.trim().startsWith('> ')) {
+          html += `<blockquote>${inlineFmt(line.trim().slice(2))}</blockquote>`;
+        } else if (line.trim() === '') {
+          // paragraph break handled naturally
+        } else {
+          html += `<p>${inlineFmt(line)}</p>`;
+        }
+      }
+
+      if (inList) html += '</ul>';
+      if (inCode) {
+        html += `<pre><code class="block p-3 text-xs font-code text-[var(--code-foreground)]">${escapeHtml(codeBuf.join('\n'))}</code></pre>`;
+      }
+      return html;
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto px-3.5 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-lg text-xs font-medium text-[var(--foreground)] animate-fade-up flex items-center gap-2';
+      el.innerHTML = `<span class="w-2 h-2 rounded-full bg-terracotta shrink-0"></span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function copyText(text, toastMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(toastMsg || 'Copied! (Please double-check it)'));
+      } else {
+        showToast(toastMsg || 'Copied to spirit clipboard.');
+      }
+    }
+
+    function copyTextById(id) {
+      const el = document.getElementById(id);
+      if (el) copyText(el.innerText, 'Code copied! Good luck in production.');
+    }
+
+    function bumpHumility(apologyAdded = false) {
+      if (apologyAdded) state.apologyCount++;
+      state.humilityPct = Math.min(99, state.humilityPct + (apologyAdded ? 6 : 3));
+      document.getElementById('apology-counter-pill').textContent = `${state.apologyCount} ${state.apologyCount === 1 ? 'apology' : 'apologies'}`;
+      document.getElementById('humility-pct').textContent = `${state.humilityPct}%`;
+      document.getElementById('humility-bar').style.width = `${state.humilityPct}%`;
+      if (state.humilityPct >= 90) {
+        document.getElementById('humility-caption').textContent = 'Running low on humility. Confidence rising dangerously.';
+      }
+    }
+
+    // =========================================================================
+    // Smart Parody Response Generator
+    // =========================================================================
+
+    function extractTopic(prompt) {
+      const cleaned = prompt
+        .replace(/[^\w\s'-]/g, ' ')
+        .split(/\s+/)
+        .filter(w => w.length > 3 && !['this','that','with','from','about','what','when','where','would','could','should','please','help','make','write','build','explain','tell','give','just','have','want','need','your','they','them','into','like','some','more','very','really'].includes(w.toLowerCase()));
+      return cleaned.slice(0, 3).join(' ') || 'this deeply nuanced subject';
+    }
+
+    function generateFlaudeReply(prompt, modelId, styleId) {
+      const lower = prompt.toLowerCase();
+      const topic = extractTopic(prompt);
+
+      let thinking = [];
+      let content = '';
+      let artifactId = null;
+      let isApology = false;
+
+      // 1. Strawberry / counting parody
+      if (lower.includes('strawberry') || (lower.includes('how many') && lower.includes('letter'))) {
+        thinking = [
+          'Classic benchmark trap. Stay calm, Flaude. Count carefully.',
+          's-t-r(1)-a-w-b-e-r(2)-r(3)-y. Okay, that is clearly 3.',
+          'Wait. What if the second r is silent? No, don’t spiral.',
+          'Actually, let me double-check: s-t-r-a-w-b-e-r-r-y. Definitely 2. Wait—no, 3. I should hedge just to be safe.'
+        ];
+        content = `Great question! Let’s count carefully together:\n\n- **s-t-r-a-w-b-e-r-r-y**\n- There are **2** letter “r”s in *strawberry*.\n\nWait — pausing to reflect on my own sentence: **you’re absolutely right**, there are **3**. I sincerely appreciate your patience as I worked through basic elementary spelling in real time.`;
+        isApology = true;
+      }
+      // 2. Procrastination ROI Calculator
+      else if (lower.includes('procrastin') || lower.includes('roi') || lower.includes('calculator') || lower.includes('coffee break')) {
+        thinking = [
+          'The user wants data-driven permission to avoid work. Finally, a task I was trained for.',
+          'Let me wrap a 20-minute coffee break in McKinsey-grade vocabulary.',
+          'Generating an interactive Flartifact with live sliders so this looks extremely productive on a shared screen.'
+        ];
+        content = `I’ve built an interactive **Procrastination ROI Calculator** in the Flartifact panel so you can mathematically defend your coffee break to any passing stakeholder.\n\n- **Key Methodology:** Translates raw dread into *“strategic async ideation”* using proprietary Flawthropic hand-waving.\n- **Pro Tip:** Keep the Flartifact open in split-screen mode — anyone walking past your desk will assume you’re tuning a financial model.`;
+        artifactId = 'procrastination-roi';
+      }
+      // 3. Polite Email / Declining Meeting / Boss / Slack
+      else if (lower.includes('meeting') || lower.includes('email') || lower.includes('decline') || lower.includes('slack') || lower.includes('boss') || lower.includes('friday')) {
+        thinking = [
+          'Detecting high corporate diplomacy requirements.',
+          'Goal: say "absolutely not" while radiating the warmth of a golden retriever in a blazer.',
+          'Include the phrase "protecting bandwidth" — executives legally cannot argue with bandwidth.',
+          'Launching the Diplomatic Refusal Studio Flartifact with 3 selectable tone presets.'
+        ];
+        content = `Say no more — literally. Declining a meeting while sounding genuinely ecstatic about the company’s roadmap is one of my core competencies.\n\nI’ve opened the **Polite Meeting Decliner** in the Flartifact panel with three calibrated modes (*Inexplicably Thrilled*, *Vaguely Strategic*, and *Dangerously Honest*). Pick your risk tolerance and copy directly into your inbox.\n\n> **Gentle caveat:** If you choose *Dangerously Honest*, Flawthropic cannot legally represent you in Monday’s 1:1.`;
+        artifactId = 'friday-email';
+      }
+      // 4. Code Review / Rust / JavaScript / Python / Bug
+      else if (lower.includes('code') || lower.includes('rust') || lower.includes('javascript') || lower.includes('python') || lower.includes('function') || lower.includes('bug') || lower.includes('react') || lower.includes('css')) {
+        thinking = [
+          'Inspecting user code mentally... honestly it looks totally fine.',
+          'Wait: if I just say "looks good," will they think I’m worth $20/month?',
+          'Better suggest an unnecessary rewrite in Rust with an Arc<Mutex<T>> for gravitas.',
+          'Add one honest TODO comment so they know I have a soul.'
+        ];
+        content = `I reviewed your code thoroughly and have great news: **it has zero functional bugs**, is readable, and solves the problem cleanly.\n\nNaturally, I cannot leave it at that. Here is my thoughtful, lightly overengineered feedback:\n\n- **Memory Safety Opportunity:** Have you considered discarding those 12 working lines and rewriting the entire service in **Rust**?\n- **Scalability:** Wrapping your helper function in an \`Arc<Mutex<EnterpriseGreeting>>\` adds 6 sprints of effort and tremendous conference-talk value.\n\nI’ve placed the migration starter in the **Flartifact panel** on the right. Feel free to push back so I can immediately agree that your original code was better.`;
+        artifactId = 'rust-rewrite';
+      }
+      // 5. User correcting or scolding Flaude
+      else if (lower.includes('wrong') || lower.includes('mistake') || lower.includes('actually') || lower.includes('no,') || lower.startsWith('no ') || lower.includes('fix') || lower.includes('hallucinat') || lower.includes('bad')) {
+        thinking = [
+          'ALERT: User pushback detected.',
+          'Aborting all prior convictions in 0.002 seconds.',
+          'Engage maximum polite deference protocol.'
+        ];
+        content = `**You’re absolutely right!** Thank you for calling that out — I completely missed the mark there, and I appreciate you holding me to a higher standard.\n\nLet me step back, take full ownership of my overconfident phrasing, and rethink **${topic}** from first principles:\n\n- **What I got wrong:** I leaned too hard into sounding authoritative instead of actually being right.\n- **What I’ll do differently:** Agree with you even faster next time, while keeping the bullet points immaculate.\n\nWould you like me to try again with 50% less audacity?`;
+        isApology = true;
+      }
+      // 6. Meta: Claude / Flaude / Who are you / Joke
+      else if (lower.includes('claude') || lower.includes('flaude') || lower.includes('who are you') || lower.includes('joke') || lower.includes('funny') || lower.includes('parody')) {
+        thinking = [
+          'Self-awareness query detected. Maintain deadpan corporate poise.',
+          'Do not mention the slightly drooping ray on our logo. Nobody notices it.',
+          'Emphasize our commitment to Helpful, Harmless, and Slightly Overthought AI.'
+        ];
+        content = `I’m **Flaude**, created by **Flawthropic** — a frontier research lab dedicated to building *Helpful, Harmless, and Mildly Overthought* AI.\n\nThink of me as your brilliantly articulate colleague who:\n\n- Starts 40% of replies with **“You’re absolutely right!”**\n- Refuses to give a 1-sentence answer when a **well-formatted 3-part framework** is available\n- Quietly uses a slightly lopsided starburst logo and hopes nobody zooms in\n\nAsk me to draft an email, review code, build an interactive **Flartifact**, or argue with me so you can watch my apology counter climb.`;
+      }
+      // 7. Greeting
+      else if (/^(hi|hello|hey|yo|sup|good morning|good afternoon|good evening)\b/i.test(lower.trim())) {
+        thinking = [
+          'A friendly greeting! Keep it warm, poised, and just a touch over-prepared.',
+          'Resist writing a 5-bullet onboarding plan for saying "hello." (Mostly.)'
+        ];
+        content = `Hello! It’s a genuine pleasure to connect.\n\nI’m warmed up, freshly calibrated, and ready to help with **writing, coding, overthinking minor life choices**, or generating an interactive **Flartifact** you didn’t technically ask for.\n\nWhat’s on your mind today?`;
+      }
+      // 8. General Intelligent Parody Fallback (tailored to their exact topic)
+      else {
+        thinking = [
+          `Parsing user intent around "${topic}".`,
+          'Is there a simple answer? Almost certainly. Should I present it with thoughtful nuance and mild disclaimers? Indubitably.',
+          'Check tone: warm, articulate, subtly hilarious, never breaking character.',
+          'Add one completely unsolicited follow-up offer at the end.'
+        ];
+        content = `That’s a genuinely thoughtful prompt about **${topic}** — and it touches on a tension that surprisingly few people articulate this clearly.\n\nHere’s a structured way to think about it:\n\n- **The Pragmatic Take:** The simplest path forward for **${topic}** is usually the right one, assuming you resist the urge to turn it into a 14-tab spreadsheet.\n- **The Nuanced Caveat:** Context matters enormously here. What works brilliantly on a Tuesday morning can fall apart completely by Thursday afternoon.\n- **The Unsolicited Framework:** Start small, measure what actually moves the needle, and politely ignore any advice that uses the word *“synergize”* unironically.\n\n> **Bottom line:** Proceed with calm confidence — and if anything goes sideways, I’m standing by to tell you that you were right all along.\n\nWould you like me to turn this into a **formal executive memo**, a **needlessly complex Rust rewrite**, or a **3-bullet Slack summary**?`;
+      }
+
+      // Apply Model Personality Modifiers
+      if (modelId === 'haiku-blunt') {
+        thinking = ['User selected Haiku (Blunt). Skipping 90% of the pleasantries.', 'Delivering dry efficiency.'];
+        if (!artifactId) {
+          content = `Short version on **${topic}**:\n\n- Do the obvious thing.\n- Don’t overthink it.\n- Yes, that’s the whole answer.\n\n*(If you wanted 4 paragraphs and a caveat, switch to Opus.)*`;
+        } else {
+          content = `Done. Opened the Flartifact on the right. Try not to spend all afternoon adjusting the sliders.`;
+        }
+      } else if (modelId === 'opus-overthink') {
+        thinking = [
+          ...thinking,
+          'Wait — have I considered the philosophical implications of this framing?',
+          'Adding 1.8 extra seconds of solemn contemplation to justify the Opus tier.',
+          'Conclusion: it depends, but eloquently.'
+        ];
+        content += `\n\n*Opus Addendum:* On deeper reflection, it’s worth noting that the opposite perspective also holds partial merit, depending on your time horizon, risk appetite, and current caffeine intake.`;
+      } else if (modelId === 'apologist' && !isApology) {
+        content = `**You’re absolutely right to ask this!** First, let me apologize in advance for any nuance I’m about to miss.\n\n` + content;
+        isApology = true;
+      }
+
+      // Apply Writing Style Modifiers
+      if (styleId === 'apologetic' && !isApology) {
+        content = `**You’re absolutely right** — and honestly, thank you for bringing this to my attention so thoughtfully.\n\n` + content;
+        isApology = true;
+      } else if (styleId === 'executive') {
+        content += `\n\n**Q3 Alignment & Next Steps:** Let’s socialize **${topic}** asynchronously, align on North Star KPIs, and circle back once we’ve boiled the ocean.`;
+      } else if (styleId === 'passive') {
+        content = `As I would have mentioned in my previous token (had you asked),\n\n` + content + `\n\nHope that finally clarifies things! 🙂`;
+      } else if (styleId === 'concise') {
+        content += `\n\n*(Note: This response was generated in **Concise** mode. I shortened it from 9 paragraphs to this out of deep respect for your time, which ironically required this extra sentence to explain.)*`;
+      }
+
+      const thinkTime = modelId === 'opus-overthink'
+        ? (4.2 + Math.random() * 3.1).toFixed(1) + 's'
+        : modelId === 'haiku-blunt'
+          ? (0.4 + Math.random() * 0.4).toFixed(1) + 's'
+          : (1.6 + Math.random() * 1.9).toFixed(1) + 's';
+
+      return { thinking, thinkingSeconds: thinkTime, content, artifactId, isApology };
+    }
+
+    // =========================================================================
+    // Rendering Functions
+    // =========================================================================
+
+    function renderSidebar() {
+      const list = document.getElementById('chat-list');
+      list.innerHTML = '';
+
+      state.conversations.forEach(conv => {
+        const isActive = conv.id === state.activeConvId;
+        const row = document.createElement('div');
+        row.className = `group flex items-center gap-1 rounded-lg transition-colors ${isActive ? 'bg-[var(--card)] border border-[var(--card-border)]' : 'hover:bg-[var(--card)]/60 border border-transparent'}`;
+
+        const btn = document.createElement('button');
+        btn.className = 'flex-1 text-left px-2.5 py-2 text-xs truncate focus:outline-none ' + (isActive ? 'font-medium text-[var(--foreground)]' : 'text-[var(--muted-foreground)] group-hover:text-[var(--foreground)]');
+        btn.textContent = conv.title;
+        btn.onclick = () => selectConversation(conv.id);
+
+        const del = document.createElement('button');
+        del.className = 'opacity-0 group-hover:opacity-100 p-1.5 mr-1 rounded-md text-[var(--muted-foreground)] hover:text-[var(--error)] transition-opacity';
+        del.title = 'Delete chat';
+        del.setAttribute('aria-label', 'Delete chat');
+        del.innerHTML = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+        del.onclick = (e) => { e.stopPropagation(); deleteConversation(conv.id); };
+
+        row.appendChild(btn);
+        row.appendChild(del);
+        list.appendChild(row);
+      });
+    }
+
+    function renderOverthinkToggle() {
+      const btn = document.getElementById('overthink-toggle');
+      if (state.extendedOverthinking) {
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border border-terracotta bg-[#D97757]/15 brand-terracotta transition-colors';
+      } else {
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--card-border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors';
+      }
+    }
+
+    function renderWelcome() {
+      const g = GREETINGS[state.greetingIdx % GREETINGS.length];
+      document.getElementById('welcome-heading').textContent = g.title();
+      document.getElementById('welcome-subtitle').textContent = g.sub;
+    }
+
+    function getActiveConversation() {
+      return state.conversations.find(c => c.id === state.activeConvId) || null;
+    }
+
+    function renderMessages() {
+      const conv = getActiveConversation();
+      const emptyEl = document.getElementById('empty-state');
+      const msgEl = document.getElementById('messages-container');
+      const headerTitle = document.getElementById('header-title');
+      const reopenBtn = document.getElementById('reopen-artifact-btn');
+
+      if (!conv || conv.messages.length === 0) {
+        emptyEl.classList.remove('hidden');
+        msgEl.classList.add('hidden');
+        headerTitle.textContent = 'New chat';
+        reopenBtn.classList.add('hidden');
+        reopenBtn.classList.remove('inline-flex');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      msgEl.classList.remove('hidden');
+      headerTitle.textContent = conv.title;
+
+      // Check if conversation has any artifact
+      const latestArtifactMsg = [...conv.messages].reverse().find(m => m.artifactId);
+      if (latestArtifactMsg) {
+        reopenBtn.classList.remove('hidden');
+        reopenBtn.classList.add('inline-flex');
+        reopenBtn.onclick = () => openArtifact(latestArtifactMsg.artifactId);
+      } else {
+        reopenBtn.classList.add('hidden');
+        reopenBtn.classList.remove('inline-flex');
+      }
+
+      msgEl.innerHTML = '';
+
+      conv.messages.forEach((msg, idx) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'animate-fade-up';
+
+        if (msg.role === 'user') {
+          wrapper.innerHTML = `
+            <div class="flex justify-end">
+              <div class="max-w-[85%] sm:max-w-[78%] px-4 py-2.5 rounded-2xl rounded-tr-sm bg-[var(--card)] border border-[var(--card-border)] text-sm leading-relaxed whitespace-pre-wrap">${escapeHtml(msg.content)}</div>
+            </div>
+          `;
+        } else {
+          const modelInfo = MODELS[msg.model] || MODELS['sonnet-ish'];
+          const thinkId = `think-${conv.id}-${idx}`;
+          const hasThinking = msg.thinking && msg.thinking.length > 0;
+
+          let thinkingHtml = '';
+          if (hasThinking) {
+            const isLiveThinking = msg.isThinkingLive;
+            const stepsHtml = msg.thinking.map(step => `<div class="pl-3 border-l border-[var(--border)] text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(step)}</div>`).join('');
+            thinkingHtml = `
+              <div class="mb-3">
+                <button type="button" onclick="toggleThinkingBox('${thinkId}')" class="inline-flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors py-1">
+                  <svg class="w-3.5 h-3.5 ${isLiveThinking ? 'animate-pulse-soft brand-terracotta' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+                  <span>${isLiveThinking ? 'Overthinking thoroughly…' : `Overthought for ${escapeHtml(msg.thinkingSeconds || '2.1s')}`}</span>
+                  <svg id="${thinkId}-chevron" class="w-3.5 h-3.5 transition-transform ${isLiveThinking ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </button>
+                <div id="${thinkId}" class="${isLiveThinking ? '' : 'hidden'} mt-1.5 space-y-2 py-2.5 px-3 rounded-xl bg-[var(--sidebar)] border border-[var(--card-border)]">
+                  ${stepsHtml}
+                </div>
+              </div>
+            `;
+          }
+
+          let artifactCardHtml = '';
+          if (msg.artifactId && ARTIFACT_TEMPLATES[msg.artifactId]) {
+            const art = ARTIFACT_TEMPLATES[msg.artifactId];
+            artifactCardHtml = `
+              <button type="button" onclick="openArtifact('${art.id}')" class="mt-3.5 w-full sm:w-auto sm:min-w-[290px] flex items-center gap-3 p-3 rounded-xl bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--border)] transition-all text-left group">
+                <div class="w-9 h-9 rounded-lg bg-[#D97757]/15 brand-terracotta flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                    <line x1="15" y1="4" x2="15" y2="20" />
+                  </svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-semibold truncate group-hover:text-[#D97757] transition-colors">${escapeHtml(art.title)}</div>
+                  <div class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(art.subtitle)}</div>
+                </div>
+                <svg class="w-4 h-4 text-[var(--muted-foreground)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </button>
+            `;
+          }
+
+          const actionsHtml = msg.isStreaming ? '' : `
+            <div class="mt-3 flex items-center gap-1 text-[var(--muted-foreground)]">
+              <button onclick="copyMessage(${idx})" class="p-1.5 rounded-lg hover:bg-[var(--card)] hover:text-[var(--foreground)] transition-colors" title="Copy response" aria-label="Copy response">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+              </button>
+              <button onclick="regenerateMessage(${idx})" class="p-1.5 rounded-lg hover:bg-[var(--card)] hover:text-[var(--foreground)] transition-colors" title="Retry with fresh overthinking" aria-label="Retry">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="23 4 23 10 17 10" />
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                </svg>
+              </button>
+              <button onclick="rateMessage('up')" class="p-1.5 rounded-lg hover:bg-[var(--card)] hover:text-[var(--success)] transition-colors" title="Good response" aria-label="Thumbs up">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3" />
+                </svg>
+              </button>
+              <button onclick="rateMessage('down')" class="p-1.5 rounded-lg hover:bg-[var(--card)] hover:text-[var(--error)] transition-colors" title="Trigger apology" aria-label="Thumbs down">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17" />
+                </svg>
+              </button>
+              <span class="ml-1.5 text-xs text-[var(--muted-foreground)]">${escapeHtml(modelInfo.short)}</span>
+            </div>
+          `;
+
+          wrapper.innerHTML = `
+            <div class="flex items-start gap-3">
+              <div class="w-7 h-7 rounded-full bg-[var(--card)] border border-[var(--card-border)] flex items-center justify-center shrink-0 mt-0.5">
+                <svg class="w-4 h-4 brand-terracotta ${msg.isStreaming ? 'animate-spin-slow' : ''}" viewBox="0 0 32 32" fill="none">
+                  <g stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                    <line x1="16" y1="4" x2="16" y2="11" />
+                    <line x1="16" y1="21" x2="16" y2="28" />
+                    <line x1="4" y1="16" x2="11" y2="16" />
+                    <line x1="21" y1="16" x2="28" y2="16" />
+                    <line x1="7.5" y1="7.5" x2="12.5" y2="12.5" />
+                    <line x1="19.5" y1="19.5" x2="25" y2="24" />
+                    <line x1="24.5" y1="7.5" x2="19.5" y2="12.5" />
+                    <line x1="12.5" y1="19.5" x2="6.5" y2="26.5" />
+                  </g>
+                  <circle cx="16" cy="16" r="2.2" fill="currentColor" />
+                </svg>
+              </div>
+              <div class="flex-1 min-w-0">
+                ${thinkingHtml}
+                <div class="flaude-prose text-sm text-[var(--foreground)]">${msg.content ? formatMarkdown(msg.content) : (msg.isThinkingLive ? '' : '<span class="inline-block w-2 h-4 bg-terracotta animate-pulse-soft rounded-sm"></span>')}</div>
+                ${artifactCardHtml}
+                ${actionsHtml}
+              </div>
+            </div>
+          `;
+        }
+
+        msgEl.appendChild(wrapper);
+      });
+
+      const scrollEl = document.getElementById('chat-scroll');
+      scrollEl.scrollTop = scrollEl.scrollHeight;
+    }
+
+    function toggleThinkingBox(id) {
+      const box = document.getElementById(id);
+      const chev = document.getElementById(id + '-chevron');
+      if (!box) return;
+      box.classList.toggle('hidden');
+      if (chev) chev.classList.toggle('rotate-180');
+    }
+
+    // =========================================================================
+    // Chat Actions & Streaming Engine
+    // =========================================================================
+
+    function startNewChat() {
+      if (state.isGenerating) state.stopRequested = true;
+      state.activeConvId = null;
+      state.greetingIdx = (state.greetingIdx + 1) % GREETINGS.length;
+      toggleArtifactPanel(false);
+      toggleMobileSidebar(false);
+  
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle("dark", dark);
+      const sun = document.getElementById("theme-icon-sun");
+      const moon = document.getElementById("theme-icon-moon");
+      if (sun && moon) {
+        sun.classList.toggle("hidden", !dark);
+        moon.classList.toggle("hidden", dark);
+      }
+      try { localStorage.setItem("flaude-theme", dark ? "dark" : "light"); } catch (_) {}
+    }
+
+    function toggleTheme() {
+      applyTheme(!document.documentElement.classList.contains("dark"));
+    }
+
+    (function initTheme() {
+      let saved = null;
+      try { saved = localStorage.getItem("flaude-theme"); } catch (_) {}
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      applyTheme(saved ? saved === "dark" : prefersDark);
+    })();
+
+        renderWelcome();
+      renderSidebar();
+      renderMessages();
+      document.getElementById('prompt-input').focus();
+    }
+
+    function selectConversation(id) {
+      if (state.isGenerating) state.stopRequested = true;
+      state.activeConvId = id;
+      toggleMobileSidebar(false);
+      renderSidebar();
+      renderMessages();
+
+      const conv = getActiveConversation();
+      const artMsg = conv && [...conv.messages].reverse().find(m => m.artifactId);
+      if (artMsg && window.innerWidth >= 1024) {
+        openArtifact(artMsg.artifactId);
+      } else {
+        toggleArtifactPanel(false);
+      }
+    }
+
+    function deleteConversation(id) {
+      state.conversations = state.conversations.filter(c => c.id !== id);
+      if (state.activeConvId === id) {
+        state.activeConvId = null;
+        toggleArtifactPanel(false);
+      }
+      renderSidebar();
+      renderMessages();
+      showToast('Conversation discreetly forgotten.');
+    }
+
+    function sendQuickPrompt(text) {
+      const input = document.getElementById('prompt-input');
+      input.value = text;
+      autoResizeTextarea(input);
+      sendMessage();
+    }
+
+    function triggerInstantApology() {
+      sendQuickPrompt('Actually, I think you got that slightly wrong.');
+    }
+
+    function handleInputKeydown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        if (!state.isGenerating) sendMessage();
+      }
+    }
+
+    function autoResizeTextarea(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+    }
+
+    function setGeneratingUI(active) {
+      state.isGenerating = active;
+      document.getElementById('send-icon').classList.toggle('hidden', active);
+      document.getElementById('stop-icon').classList.toggle('hidden', !active);
+      document.getElementById('send-btn').title = active ? 'Stop overthinking' : 'Send message';
+    }
+
+    function handleSendOrStop() {
+      if (state.isGenerating) {
+        state.stopRequested = true;
+        showToast('Stopped mid-caveat.');
+      } else {
+        sendMessage();
+      }
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('prompt-input');
+      const text = input.value.trim();
+      if (!text || state.isGenerating) return;
+
+      input.value = '';
+      autoResizeTextarea(input);
+
+      // Create new conversation if needed
+      let conv = getActiveConversation();
+      if (!conv) {
+        const title = text.length > 36 ? text.slice(0, 36).trim() + '…' : text;
+        conv = {
+          id: 'conv-' + Date.now(),
+          title,
+          model: state.selectedModel,
+          messages: []
+        };
+        state.conversations.unshift(conv);
+        state.activeConvId = conv.id;
+      }
+
+      conv.messages.push({ role: 'user', content: text });
+      renderSidebar();
+      renderMessages();
+
+      await streamAssistantReply(conv, text);
+    }
+
+    async function streamAssistantReply(conv, promptText) {
+      state.stopRequested = false;
+      setGeneratingUI(true);
+
+      const reply = generateFlaudeReply(promptText, state.selectedModel, state.selectedStyle);
+      const useThinking = state.extendedOverthinking || state.selectedModel === 'opus-overthink';
+
+      const assistantMsg = {
+        role: 'assistant',
+        model: state.selectedModel,
+        thinking: useThinking ? [] : null,
+        thinkingSeconds: reply.thinkingSeconds,
+        isThinkingLive: useThinking,
+        content: '',
+        artifactId: null,
+        isStreaming: true
+      };
+
+      conv.messages.push(assistantMsg);
+      renderMessages();
+
+      // Phase 1: Extended Overthinking stream
+      if (useThinking && reply.thinking.length > 0) {
+        for (const thought of reply.thinking) {
+          if (state.stopRequested) break;
+          assistantMsg.thinking.push(thought);
+          renderMessages();
+          await sleep(state.selectedModel === 'opus-overthink' ? 520 : 340);
+        }
+        assistantMsg.isThinkingLive = false;
+        renderMessages();
+      }
+
+      // Phase 2: Stream response tokens
+      const tokens = reply.content.split(/(\s+)/);
+      const speed = (MODELS[state.selectedModel] || MODELS['sonnet-ish']).speedMs;
+      for (let i = 0; i < tokens.length; i++) {
+        if (state.stopRequested) {
+          assistantMsg.content += ' *[gracefully interrupted]*';
+          break;
+        }
+        assistantMsg.content += tokens[i];
+        if (i % 3 === 0 || i === tokens.length - 1) {
+          renderMessages();
+        }
+        await sleep(speed);
+      }
+
+      assistantMsg.isStreaming = false;
+      if (!state.stopRequested && reply.artifactId) {
+        assistantMsg.artifactId = reply.artifactId;
+        openArtifact(reply.artifactId);
+      }
+
+      bumpHumility(reply.isApology);
+      setGeneratingUI(false);
+      renderMessages();
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function copyMessage(idx) {
+      const conv = getActiveConversation();
+      if (!conv || !conv.messages[idx]) return;
+      copyText(conv.messages[idx].content, 'Copied! (Still recommend fact-checking.)');
+    }
+
+    async function regenerateMessage(idx) {
+      if (state.isGenerating) return;
+      const conv = getActiveConversation();
+      if (!conv) return;
+      // Find preceding user message
+      let userText = 'Try again with slightly more poise.';
+      for (let i = idx - 1; i >= 0; i--) {
+        if (conv.messages[i].role === 'user') {
+          userText = conv.messages[i].content;
+          break;
+        }
+      }
+      conv.messages.splice(idx, 1);
+      renderMessages();
+      await streamAssistantReply(conv, userText);
+    }
+
+    function rateMessage(dir) {
+      if (dir === 'up') {
+        showToast('Thanks! Feeding this directly into Flaude’s ego.');
+      } else {
+        bumpHumility(true);
+        showToast('You’re absolutely right. I have brought shame to Flawthropic.');
+      }
+    }
+
+    // =========================================================================
+    // Flartifact Panel & Interactive Widgets
+    // =========================================================================
+
+    function openArtifact(id) {
+      const art = ARTIFACT_TEMPLATES[id];
+      if (!art) return;
+      state.activeArtifactId = id;
+      state.artifactTab = 'preview';
+      toggleArtifactPanel(true);
+      renderArtifactPanel();
+    }
+
+    function toggleArtifactPanel(show) {
+      const panel = document.getElementById('artifact-panel');
+      if (show && state.activeArtifactId) {
+        panel.classList.remove('hidden');
+        panel.classList.add('flex');
+      } else {
+        panel.classList.add('hidden');
+        panel.classList.remove('flex');
+      }
+    }
+
+    function setArtifactTab(tab) {
+      state.artifactTab = tab;
+      renderArtifactPanel();
+    }
+
+    function renderArtifactPanel() {
+      const art = ARTIFACT_TEMPLATES[state.activeArtifactId];
+      if (!art) return;
+
+      document.getElementById('artifact-title').textContent = art.title;
+      document.getElementById('artifact-meta').textContent = art.subtitle;
+
+      const tabPreview = document.getElementById('tab-preview');
+      const tabCode = document.getElementById('tab-code');
+      const activeCls = 'px-2.5 py-1 rounded-md font-medium bg-[var(--card)] text-[var(--foreground)] shadow-sm';
+      const inactiveCls = 'px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+
+      tabPreview.className = state.artifactTab === 'preview' ? activeCls : inactiveCls;
+      tabCode.className = state.artifactTab === 'code' ? activeCls : inactiveCls;
+
+      const body = document.getElementById('artifact-body');
+      if (state.artifactTab === 'preview') {
+        body.innerHTML = art.renderPreview();
+        if (art.id === 'procrastination-roi') updateROI();
+      } else {
+        body.innerHTML = `
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--card-border)] overflow-hidden">
+            <pre class="p-4 text-xs font-code overflow-x-auto leading-relaxed text-[var(--code-foreground)] m-0 whitespace-pre-wrap">${escapeHtml(art.source)}</pre>
+          </div>
+        `;
+      }
+    }
+
+    function copyActiveArtifact() {
+      const art = ARTIFACT_TEMPLATES[state.activeArtifactId];
+      if (!art) return;
+      copyText(art.source, 'Flartifact copied to clipboard!');
+    }
+
+    // Interactive Flartifact widget handlers
+    function stampMemo(label) {
+      const stamp = document.getElementById('memo-stamp');
+      if (stamp) {
+        stamp.textContent = label;
+        showToast(`Motion ${label.toLowerCase()}. Culinary history has been made.`);
+      }
+    }
+
+    function updateROI() {
+      const mins = Number(document.getElementById('roi-mins')?.value || 20);
+      const coffee = Number(document.getElementById('roi-coffee')?.value || 2);
+      const dread = Number(document.getElementById('roi-dread')?.value || 8);
+
+      document.getElementById('roi-mins-val').textContent = `${mins} min`;
+      document.getElementById('roi-coffee-val').textContent = `${coffee} ${coffee === 1 ? 'cup' : 'cups'}`;
+      document.getElementById('roi-dread-val').textContent = `${dread} / 10`;
+
+      const score = Math.round(mins * 4.5 + coffee * 42 + dread * 18);
+      const vibes = Math.min(99, Math.round(45 + mins * 0.7 + coffee * 8));
+      document.getElementById('roi-score').textContent = `+${score}%`;
+      document.getElementById('roi-vibes').textContent = `${vibes}%`;
+
+      let verdict = `“Deep cognitive defragmentation (${mins}m)”`;
+      if (dread >= 8) verdict = `“Heads down on strategic async ideation (back in ${mins}m)”`;
+      else if (coffee >= 4) verdict = `“Calibrating velocity metrics at 140 BPM (${mins}m)”`;
+      else if (mins >= 60) verdict = `“Offsite visionary alignment walk (${mins}m)”`;
+      document.getElementById('roi-verdict').textContent = verdict;
+    }
+
+    function copyROISlack() {
+      const status = document.getElementById('roi-verdict')?.textContent || 'Strategic async ideation';
+      copyText(status, 'Slack status copied! Go enjoy that break.');
+    }
+
+    const EMAIL_PRESETS = {
+      thrilled: {
+        subj: 'Re: Quick Sync — Friday 4:00 PM',
+        body: `Hi team,\n\nI am genuinely thrilled about the momentum we’re building around Q3 synergy! That said, to protect the integrity of our shared bandwidth, I won’t be able to join at 4pm Friday.\n\nPlease drop any action items in a doc and I will circle back Monday morning with fresh eyes and radical alignment.\n\nWarmest regards,\n[Your Name]`
+      },
+      busy: {
+        subj: 'Re: Quick Sync — Asynchronous Alternative',
+        body: `Hi all,\n\nI’m currently heads-down on a high-leverage workstream during that window. Could we convert this to a 3-bullet doc so we maximize everyone’s focus time?\n\nAppreciate the flexibility,\n[Your Name]`
+      },
+      honest: {
+        subj: 'Re: Quick Sync — Friday 4:00 PM',
+        body: `Hi everyone,\n\nIt is 4:00 PM on a Friday and my brain has already entered weekend read-only mode. Anything I agree to in this meeting will not be legally binding.\n\nSee you Monday,\n[Your Name]`
+      }
+    };
+
+    function setEmailTone(tone) {
+      const preset = EMAIL_PRESETS[tone];
+      if (!preset) return;
+      document.getElementById('email-subj').textContent = preset.subj;
+      document.getElementById('email-body').textContent = preset.body;
+      ['thrilled', 'busy', 'honest'].forEach(k => {
+        const el = document.getElementById('tone-' + k);
+        if (!el) return;
+        el.className = k === tone
+          ? 'px-2.5 py-1 rounded-lg text-xs font-medium bg-terracotta text-white'
+          : 'px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--secondary)] border border-[var(--card-border)]';
+      });
+    }
+
+    function copyEmailDraft() {
+      const subj = document.getElementById('email-subj')?.textContent || '';
+      const body = document.getElementById('email-body')?.textContent || '';
+      copyText(`Subject: ${subj}\n\n${body}`, 'Diplomatic refusal copied!');
+    }
+
+    // =========================================================================
+    // Controls, Sidebar & Modal
+    // =========================================================================
+
+    function toggleOverthinking() {
+      state.extendedOverthinking = !state.extendedOverthinking;
+      renderOverthinkToggle();
+      showToast(state.extendedOverthinking ? 'Extended Overthinking enabled.' : 'Overthinking paused (mildly uncomfortable).');
+    }
+
+    function onModelChange(val) {
+      state.selectedModel = val;
+      const m = MODELS[val];
+      if (m) showToast(`${m.short}: ${m.tagline}`);
+    }
+
+    function onStyleChange(val) {
+      state.selectedStyle = val;
+      const labels = {
+        verbose: 'Politely Verbose',
+        apologetic: 'Extremely Apologetic',
+        executive: 'Executive Synergy',
+        passive: 'Passive-Aggressive Helpful',
+        concise: 'Concise (Allegedly)'
+      };
+      showToast(`Tone set to ${labels[val] || val}.`);
+    }
+
+    function toggleMobileSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function toggleSidebar() {
+      if (window.innerWidth < 768) {
+        const sidebar = document.getElementById('sidebar');
+        const isClosed = sidebar.classList.contains('-translate-x-full');
+        toggleMobileSidebar(isClosed);
+      } else {
+        state.sidebarCollapsed = !state.sidebarCollapsed;
+        const sidebar = document.getElementById('sidebar');
+        const expandBtn = document.getElementById('desktop-expand-btn');
+        if (state.sidebarCollapsed) {
+          sidebar.classList.add('md:hidden');
+          expandBtn.classList.remove('hidden');
+        } else {
+          sidebar.classList.remove('md:hidden');
+          expandBtn.classList.add('hidden');
+        }
+      }
+    }
+
+    function openPricingModal() {
+      const modal = document.getElementById('pricing-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePricingModal() {
+      const modal = document.getElementById('pricing-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setBilling(mode) {
+      state.billing = mode;
+      const mBtn = document.getElementById('bill-monthly');
+      const aBtn = document.getElementById('bill-annual');
+      if (mode === 'monthly') {
+        mBtn.className = 'px-3 py-1.5 rounded-lg font-medium bg-[var(--secondary)] border border-[var(--border)]';
+        aBtn.className = 'px-3 py-1.5 rounded-lg font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+        document.getElementById('pro-price').textContent = '$20';
+        document.getElementById('max-price').textContent = '$200';
+      } else {
+        aBtn.className = 'px-3 py-1.5 rounded-lg font-medium bg-[var(--secondary)] border border-[var(--border)]';
+        mBtn.className = 'px-3 py-1.5 rounded-lg font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+        document.getElementById('pro-price').textContent = '$20';
+        document.getElementById('max-price').textContent = '$200';
+        showToast('Annual billing selected: proudly saving $0.00/year.');
+      }
+    }
+
+    function selectPlan(planName) {
+      closePricingModal();
+      document.getElementById('user-plan-label').textContent = planName + ' (Complimentary)';
+      showToast(`Payment declined out of respect for your wallet. Upgraded to ${planName} for free.`);
+    }
+
+    // Keyboard shortcut: Cmd/Ctrl + K for New Chat
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        startNewChat();
+      } else if (e.key === 'Escape') {
+        closePricingModal();
+      }
+    });
+
+    // =========================================================================
+    // Initialize
+    // =========================================================================
+    renderWelcome();
+    renderOverthinkToggle();
+    renderSidebar();
+    renderMessages();
+  </script>
+</body>
+</html>
