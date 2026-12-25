@@ -2,20 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Flaude — Thoughtfully Flawed AI by Flawthropic</title>
   <meta name="description" content="Flaude is a funny, deadpan-professional parody of Claude featuring Extended Overthinking, Flawjects, Web Search (Allegedly), Slash Commands, and interactive Flartifacts." />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./styles.css" />
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 h-screen overflow-hidden">
-  <div id="app" class="flex h-screen w-full overflow-hidden relative">
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 app-viewport overflow-hidden">
+  <div id="app" class="flex app-viewport w-full overflow-hidden relative">
 
     <!-- Mobile Sidebar Backdrop -->
     <div id="sidebar-backdrop" class="fixed inset-0 bg-black/45 z-30 hidden md:hidden" onclick="toggleMobileSidebar(false)"></div>
 
     <!-- Left Navigation Sidebar (Claude.ai style) -->
-    <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 w-[264px] shrink-0 bg-[var(--sidebar)] border-r border-[var(--border)] flex flex-col transition-transform duration-200 -translate-x-full md:translate-x-0">
+    <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 w-[264px] max-w-[85vw] app-viewport shrink-0 bg-[var(--sidebar)] border-r border-[var(--border)] flex flex-col transition-transform duration-200 -translate-x-full md:translate-x-0 safe-top safe-bottom">
       <!-- Top Brand + Collapse -->
       <div class="h-14 px-3.5 flex items-center justify-between shrink-0">
         <button id="brand-home-btn" onclick="startNewChat()" class="flex items-center gap-2 text-left group focus:outline-none px-1 py-1 rounded-lg hover:bg-[var(--card)]/60 transition-colors" title="Flaude by Flawthropic">
@@ -171,16 +171,16 @@
       <main id="main-column" class="flex-1 flex flex-col min-w-0 h-full relative">
 
         <!-- Minimal Claude-style Top Bar -->
-        <header class="h-14 px-3 sm:px-5 flex items-center justify-between gap-2 shrink-0 bg-[var(--background)]/95 z-10">
-          <div class="flex items-center gap-2 min-w-0">
-            <button id="mobile-menu-btn" onclick="toggleSidebar()" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] transition-colors md:hidden" aria-label="Open menu">
+        <header class="min-h-[3.5rem] px-2.5 sm:px-5 flex items-center justify-between gap-1.5 sm:gap-2 shrink-0 bg-[var(--background)]/95 z-10 safe-top">
+          <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <button id="mobile-menu-btn" onclick="toggleSidebar()" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] transition-colors md:hidden shrink-0" aria-label="Open menu">
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
                 <line x1="4" y1="7" x2="20" y2="7" />
                 <line x1="4" y1="12" x2="20" y2="12" />
                 <line x1="4" y1="17" x2="20" y2="17" />
               </svg>
             </button>
-            <button id="desktop-expand-btn" onclick="toggleSidebar()" class="hidden p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] transition-colors" title="Open sidebar" aria-label="Open sidebar">
+            <button id="desktop-expand-btn" onclick="toggleSidebar()" class="hidden p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] transition-colors shrink-0" title="Open sidebar" aria-label="Open sidebar">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="3" width="18" height="18" rx="3" />
                 <line x1="9" y1="3" x2="9" y2="21" />
@@ -190,32 +190,32 @@
             <!-- Active Project Pill if inside a Flawject -->
             <button id="active-project-pill" onclick="switchView('projects')" class="hidden items-center gap-1.5 px-2 py-1 rounded-lg bg-[var(--card)] border border-[var(--card-border)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] shrink-0">
               <svg class="w-3.5 h-3.5 brand-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-              <span id="active-project-pill-name" class="max-w-[120px] truncate">Flawject</span>
+              <span id="active-project-pill-name" class="max-w-[72px] sm:max-w-[120px] truncate">Flawject</span>
             </button>
 
             <h1 id="header-title" class="text-sm font-medium truncate text-[var(--foreground)]"></h1>
 
-            <button id="header-star-btn" onclick="toggleStarActiveChat()" class="hidden p-1 rounded-md text-[var(--muted-foreground)] hover:text-[#D97757] transition-colors" title="Star conversation" aria-label="Star conversation">
+            <button id="header-star-btn" onclick="toggleStarActiveChat()" class="hidden p-1 rounded-md text-[var(--muted-foreground)] hover:text-[#D97757] transition-colors shrink-0" title="Star conversation" aria-label="Star conversation">
               <svg id="header-star-icon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
               </svg>
             </button>
           </div>
 
-          <div class="flex items-center gap-1.5 shrink-0">
+          <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <span id="context-pill" class="hidden lg:inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs text-[var(--muted-foreground)] bg-[var(--card)] border border-[var(--card-border)] tabular-nums" title="Estimated context window usage"></span>
 
-            <button id="llm-status-pill" onclick="openLLMModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--card-border)] transition-colors" title="Configure real free AI models under the hood">
+            <button id="llm-status-pill" onclick="openLLMModal()" class="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--card-border)] transition-colors" title="Configure real free AI models under the hood">
               <span id="llm-status-dot" class="w-2 h-2 rounded-full bg-[var(--success)] shrink-0"></span>
-              <span id="llm-status-label" class="max-w-[140px] truncate">Free Cloud</span>
+              <span id="llm-status-label" class="max-w-[82px] sm:max-w-[140px] truncate">Free Cloud</span>
             </button>
 
-            <button id="reopen-artifact-btn" onclick="toggleArtifactPanel(true)" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--card-border)] transition-colors">
-              <svg class="w-3.5 h-3.5 brand-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <button id="reopen-artifact-btn" onclick="toggleArtifactPanel(true)" class="hidden items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--card-border)] transition-colors" title="Open Flartifact">
+              <svg class="w-3.5 h-3.5 brand-terracotta shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="4" width="18" height="16" rx="2" />
                 <line x1="15" y1="4" x2="15" y2="20" />
               </svg>
-              <span>Flartifact</span>
+              <span class="hidden sm:inline">Flartifact</span>
             </button>
 
             <button id="theme-toggle-btn" onclick="toggleTheme()" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] transition-colors" title="Toggle light/dark mode" aria-label="Toggle theme">
@@ -235,21 +235,21 @@
         <!-- VIEW 1: CHAT VIEW -->
         <div id="view-chat" class="flex-1 flex flex-col min-h-0 overflow-hidden">
           <!-- Scrollable Container -->
-          <div id="chat-scroll" class="flex-1 overflow-y-auto">
+          <div id="chat-scroll" class="flex-1 overflow-y-auto overflow-x-hidden">
 
-            <!-- Empty Home State (Claude.ai centered greeting + composer slot + category pills) -->
-            <div id="empty-state" class="min-h-full flex flex-col items-center justify-center px-4 py-8 max-w-3xl mx-auto">
-              <div class="w-full max-w-2xl flex flex-col items-center">
+            <!-- Empty Home State (my-auto prevents top clipping on mobile!) -->
+            <div id="empty-state" class="min-h-full flex flex-col items-center px-3 sm:px-4 py-6 sm:py-8 max-w-3xl mx-auto">
+              <div class="w-full max-w-2xl flex flex-col items-center my-auto">
                 <!-- Plan pill subtly above greeting only when on Free-ish -->
-                <button onclick="openPricingModal()" class="mb-5 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--card)] border border-[var(--card-border)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors">
+                <button onclick="openPricingModal()" class="mb-4 sm:mb-5 inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-[var(--card)] border border-[var(--card-border)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors">
                   <span>Free-ish plan</span>
                   <span class="opacity-40">·</span>
                   <span class="brand-terracotta font-medium">Upgrade to Flaude Max</span>
                 </button>
 
                 <!-- Iconic Centered Greeting -->
-                <div class="flex items-center justify-center gap-3 mb-7 text-center animate-fade-up">
-                  <svg class="w-9 h-9 sm:w-10 sm:h-10 brand-terracotta shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 mb-5 sm:mb-7 text-center animate-fade-up">
+                  <svg class="w-8 h-8 sm:w-10 sm:h-10 brand-terracotta shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
                     <g stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
                       <line x1="16" y1="3" x2="16" y2="10.8" />
                       <line x1="16" y1="21.2" x2="16" y2="29" />
@@ -262,15 +262,15 @@
                     </g>
                     <circle cx="16" cy="16" r="2.2" fill="currentColor" />
                   </svg>
-                  <h2 id="welcome-heading" class="font-editorial text-3xl sm:text-4xl font-normal tracking-tight">Good afternoon, Human</h2>
+                  <h2 id="welcome-heading" class="font-editorial text-2xl sm:text-4xl font-normal tracking-tight leading-tight">Good afternoon, Human</h2>
                 </div>
 
                 <!-- Composer mounts here on empty state! -->
                 <div id="composer-home-slot" class="w-full"></div>
 
                 <!-- Claude-style Category Pills right below the centered composer -->
-                <div class="mt-4 w-full">
-                  <div id="category-pills" class="flex flex-wrap items-center justify-center gap-2"></div>
+                <div class="mt-3.5 sm:mt-4 w-full">
+                  <div id="category-pills" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2"></div>
                   <!-- Expandable Category Prompt Drawer -->
                   <div id="category-drawer" class="hidden mt-3 rounded-2xl bg-[var(--card)] border border-[var(--card-border)] p-2 shadow-sm animate-fade-up"></div>
                 </div>
@@ -278,19 +278,19 @@
             </div>
 
             <!-- Active Conversation Messages -->
-            <div id="messages-container" class="hidden max-w-3xl mx-auto px-4 sm:px-6 pt-3 pb-8 space-y-6"></div>
+            <div id="messages-container" class="hidden max-w-3xl mx-auto px-3 sm:px-6 pt-3 pb-8 space-y-5 sm:space-y-6"></div>
           </div>
 
           <!-- Composer Bottom Dock (when conversation is active) -->
-          <div id="composer-bottom-slot" class="hidden shrink-0 bg-[var(--background)] px-3 sm:px-6 pt-2 pb-3"></div>
+          <div id="composer-bottom-slot" class="hidden shrink-0 bg-[var(--background)] px-2.5 sm:px-6 pt-2 safe-bottom"></div>
         </div>
 
         <!-- VIEW 2: FLAWJECTS (PROJECTS) VIEW -->
-        <div id="view-projects" class="hidden flex-1 overflow-y-auto px-4 sm:px-8 py-6">
-          <div class="max-w-4xl mx-auto space-y-6">
+        <div id="view-projects" class="hidden flex-1 overflow-y-auto px-4 sm:px-8 py-5 sm:py-6 safe-bottom">
+          <div class="max-w-4xl mx-auto space-y-5 sm:space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 class="font-editorial text-3xl font-normal">Flawjects</h2>
+                <h2 class="font-editorial text-2xl sm:text-3xl font-normal">Flawjects</h2>
                 <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">Organize chats with persistent instructions and questionable knowledge files. Flaude will actually follow them.</p>
               </div>
               <button onclick="openNewProjectModal()" class="px-3.5 py-2 rounded-xl bg-terracotta text-white text-xs font-medium transition-colors">+ New Flawject</button>
@@ -300,10 +300,10 @@
         </div>
 
         <!-- VIEW 3: FLARTIFACTS GALLERY VIEW -->
-        <div id="view-artifacts" class="hidden flex-1 overflow-y-auto px-4 sm:px-8 py-6">
-          <div class="max-w-4xl mx-auto space-y-6">
+        <div id="view-artifacts" class="hidden flex-1 overflow-y-auto px-4 sm:px-8 py-5 sm:py-6 safe-bottom">
+          <div class="max-w-4xl mx-auto space-y-5 sm:space-y-6">
             <div>
-              <h2 class="font-editorial text-3xl font-normal">Flartifacts Gallery</h2>
+              <h2 class="font-editorial text-2xl sm:text-3xl font-normal">Flartifacts Gallery</h2>
               <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">Interactive widgets, overengineered code, and formal legal memos you can launch or remix immediately.</p>
             </div>
             <div id="artifacts-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -311,54 +311,61 @@
         </div>
 
         <!-- VIEW 4: FLAUDE CODE TERMINAL VIEW (Parody of Claude Code) -->
-        <div id="view-code" class="hidden flex-1 flex flex-col min-h-0 overflow-hidden px-3 sm:px-5 pb-3 pt-1">
-          <!-- Flaude Code Top Controls -->
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--card-border)] shrink-0">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="runQuickFlaudeCode('fix the bug in src/auth.ts')" class="px-2.5 py-1 rounded-lg text-xs bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--card-border)] font-medium">Fix auth bug</button>
-              <button type="button" onclick="runQuickFlaudeCode('rewrite the startup in rust')" class="px-2.5 py-1 rounded-lg text-xs bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--card-border)]">Rewrite in Rust</button>
-              <button type="button" onclick="runQuickFlaudeCode('/doctor')" class="px-2.5 py-1 rounded-lg text-xs font-code bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--card-border)]">/doctor</button>
-              <button type="button" onclick="runQuickFlaudeCode('/cost')" class="px-2.5 py-1 rounded-lg text-xs font-code bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--card-border)]">/cost</button>
-              <button type="button" onclick="runQuickFlaudeCode('/diff')" class="px-2.5 py-1 rounded-lg text-xs font-code bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--card-border)]">/diff</button>
-              <button type="button" onclick="runQuickFlaudeCode('npm test')" class="hidden sm:inline-block px-2.5 py-1 rounded-lg text-xs font-code bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--card-border)]">npm test</button>
+        <div id="view-code" class="hidden flex-1 flex flex-col min-h-0 overflow-hidden px-2.5 sm:px-5 pt-1 safe-bottom">
+          <!-- Flaude Code Top Controls (Horizontally scrollable single strip on mobile) -->
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-2 border-b border-[var(--card-border)] shrink-0">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap pb-0.5 sm:pb-0">
+              <button type="button" onclick="runQuickFlaudeCode('fix the bug in src/auth.ts')" class="px-2.5 py-1 rounded-lg text-xs bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--card-border)] font-medium shrink-0">Fix auth bug</button>
+              <button type="button" onclick="runQuickFlaudeCode('rewrite the startup in rust')" class="px-2.5 py-1 rounded-lg text-xs bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--card-border)] shrink-0">Rewrite in Rust</button>
+              <button type="button" onclick="runQuickFlaudeCode('/doctor')" class="px-2.5 py-1 rounded-lg text-xs font-code bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--card-border)] shrink-0">/doctor</button>
+              <button type="button" onclick="runQuickFlaudeCode('/cost')" class="px-2.5 py-1 rounded-lg text-xs font-code bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--card-border)] shrink-0">/cost</button>
+              <button type="button" onclick="runQuickFlaudeCode('/diff')" class="px-2.5 py-1 rounded-lg text-xs font-code bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--card-border)] shrink-0">/diff</button>
+              <button type="button" onclick="runQuickFlaudeCode('npm test')" class="px-2.5 py-1 rounded-lg text-xs font-code bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--card-border)] shrink-0">npm test</button>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button id="fc-mode-ask" type="button" onclick="setFlaudeCodeMode('ask')" class="px-2.5 py-1 rounded-lg text-xs font-medium">Ask</button>
-              <button id="fc-mode-plan" type="button" onclick="setFlaudeCodeMode('plan')" class="px-2.5 py-1 rounded-lg text-xs font-medium">Plan</button>
-              <button id="fc-mode-yolo" type="button" onclick="setFlaudeCodeMode('yolo')" class="px-2.5 py-1 rounded-lg text-xs font-medium">Auto-Accept</button>
+            <div class="flex items-center justify-between gap-2 shrink-0">
+              <!-- Mobile Terminal / Repo Tab Switcher -->
+              <div class="inline-flex lg:hidden rounded-lg bg-[var(--secondary)] p-0.5 border border-[var(--card-border)] text-xs">
+                <button id="fc-tab-terminal" type="button" onclick="setFlaudeCodeMobileTab('terminal')" class="px-2.5 py-1 rounded-md font-medium bg-[var(--card)] text-[var(--foreground)] shadow-sm">Terminal</button>
+                <button id="fc-tab-repo" type="button" onclick="setFlaudeCodeMobileTab('repo')" class="px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)]">Repo</button>
+              </div>
+              <div class="flex items-center gap-1">
+                <button id="fc-mode-ask" type="button" onclick="setFlaudeCodeMode('ask')" class="px-2 py-1 rounded-lg text-xs font-medium">Ask</button>
+                <button id="fc-mode-plan" type="button" onclick="setFlaudeCodeMode('plan')" class="px-2 py-1 rounded-lg text-xs font-medium">Plan</button>
+                <button id="fc-mode-yolo" type="button" onclick="setFlaudeCodeMode('yolo')" class="px-2 py-1 rounded-lg text-xs font-medium">Auto</button>
+              </div>
             </div>
           </div>
 
           <!-- Split Terminal + Virtual Repo Explorer -->
-          <div class="flex-1 flex flex-col lg:flex-row gap-3 min-h-0 pt-3 overflow-hidden">
+          <div class="flex-1 flex flex-col lg:flex-row gap-3 min-h-0 pt-2.5 overflow-hidden">
             <!-- Interactive Terminal Column -->
-            <div class="flex-1 flex flex-col min-h-0 rounded-2xl bg-[var(--card)] border border-[var(--border)] overflow-hidden shadow-sm">
-              <div class="px-4 py-2 bg-[var(--sidebar)] border-b border-[var(--card-border)] flex items-center justify-between gap-2 text-xs shrink-0">
-                <div class="flex items-center gap-2 font-code">
-                  <span class="w-2.5 h-2.5 rounded-full bg-[#D97757]/70 inline-block"></span>
-                  <span class="font-medium">flaude-code — ~/flawthropic/my-ai-wrapper</span>
+            <div id="fc-terminal-pane" class="flex-1 flex flex-col min-h-0 rounded-2xl bg-[var(--card)] border border-[var(--border)] overflow-hidden shadow-sm">
+              <div class="px-3 sm:px-4 py-2 bg-[var(--sidebar)] border-b border-[var(--card-border)] flex items-center justify-between gap-2 text-xs shrink-0">
+                <div class="flex items-center gap-2 font-code min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#D97757]/70 inline-block shrink-0"></span>
+                  <span class="font-medium truncate">flaude-code — my-ai-wrapper</span>
                 </div>
-                <span id="fc-status-meta" class="font-code text-[var(--muted-foreground)] tabular-nums truncate">1,240 tok · $0.00</span>
+                <span id="fc-status-meta" class="font-code text-[var(--muted-foreground)] tabular-nums truncate shrink-0">1,240 tok · $0.00</span>
               </div>
 
-              <div id="fc-terminal-log" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+              <div id="fc-terminal-log" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3"></div>
 
               <!-- Terminal Prompt Input -->
-              <div class="px-3.5 py-2.5 border-t border-[var(--card-border)] bg-[var(--background)] flex items-center gap-2 shrink-0">
+              <div class="px-3 py-2 border-t border-[var(--card-border)] bg-[var(--background)] flex items-center gap-2 shrink-0">
                 <span class="font-code text-sm font-bold brand-terracotta shrink-0">❯</span>
                 <input
                   id="fc-input"
                   type="text"
-                  placeholder="Ask Flaude Code to fix a bug, review src/auth.ts, or run /doctor…"
+                  placeholder="Ask Flaude Code to fix a bug or run /doctor…"
                   onkeydown="handleFlaudeCodeKeydown(event)"
-                  class="flex-1 bg-transparent font-code text-xs sm:text-sm text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none"
+                  class="flex-1 min-w-0 bg-transparent font-code text-base sm:text-sm text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none"
                 />
                 <button type="button" onclick="submitFlaudeCodeCommand()" class="px-3 py-1.5 rounded-lg bg-terracotta text-white text-xs font-medium shrink-0">Run</button>
               </div>
             </div>
 
-            <!-- Right Virtual Repo Explorer (Hidden on tiny screens, visible lg+) -->
-            <div class="hidden lg:flex w-80 shrink-0 flex-col rounded-2xl bg-[var(--sidebar)] border border-[var(--border)] overflow-hidden">
+            <!-- Right Virtual Repo Explorer (Toggleable on mobile, always visible lg+) -->
+            <div id="fc-repo-pane" class="hidden lg:flex flex-1 lg:flex-none lg:w-80 shrink-0 flex-col min-h-0 rounded-2xl bg-[var(--sidebar)] border border-[var(--border)] overflow-hidden">
               <div class="px-3.5 py-2.5 border-b border-[var(--card-border)] flex items-center justify-between text-xs shrink-0">
                 <span class="font-semibold">Virtual Repo</span>
                 <button type="button" onclick="resetFlaudeCodeRepo()" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Reset</button>
@@ -375,10 +382,10 @@
       <div id="split-resizer" class="split-resizer hidden lg:hidden shrink-0" title="Drag to resize"></div>
 
       <!-- Flartifact Side Panel (Split pane on desktop / full sheet on mobile) -->
-      <aside id="artifact-panel" class="hidden fixed lg:static inset-0 lg:inset-auto z-40 lg:z-auto w-full lg:w-[46%] lg:min-w-[340px] lg:max-w-[700px] shrink-0 bg-[var(--content)] border-l border-[var(--border)] flex flex-col h-full">
-        <div class="h-14 px-4 border-b border-[var(--card-border)] flex items-center justify-between gap-2 shrink-0 bg-[var(--card)]">
+      <aside id="artifact-panel" class="hidden fixed lg:static inset-0 lg:inset-auto z-40 lg:z-auto w-full app-viewport lg:h-full lg:w-[46%] lg:min-w-[340px] lg:max-w-[700px] shrink-0 bg-[var(--content)] border-l border-[var(--border)] flex flex-col safe-top safe-bottom">
+        <div class="h-14 px-3 sm:px-4 border-b border-[var(--card-border)] flex items-center justify-between gap-2 shrink-0 bg-[var(--card)]">
           <div class="flex items-center gap-2 min-w-0">
-            <button onclick="toggleArtifactPanel(false)" class="lg:hidden p-1.5 -ml-1 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]" aria-label="Back to chat">
+            <button onclick="toggleArtifactPanel(false)" class="lg:hidden p-1.5 -ml-1 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)] shrink-0" aria-label="Back to chat">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
             </button>
             <div class="min-w-0">
@@ -387,10 +394,10 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-1.5 shrink-0">
+          <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <div class="inline-flex rounded-lg bg-[var(--secondary)] p-0.5 border border-[var(--card-border)] text-xs">
-              <button id="tab-preview" onclick="setArtifactTab('preview')" class="px-2.5 py-1 rounded-md font-medium transition-colors">Preview</button>
-              <button id="tab-code" onclick="setArtifactTab('code')" class="px-2.5 py-1 rounded-md font-medium transition-colors">Code</button>
+              <button id="tab-preview" onclick="setArtifactTab('preview')" class="px-2 sm:px-2.5 py-1 rounded-md font-medium transition-colors">Preview</button>
+              <button id="tab-code" onclick="setArtifactTab('code')" class="px-2 sm:px-2.5 py-1 rounded-md font-medium transition-colors">Code</button>
             </div>
             <button onclick="copyActiveArtifact()" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors" title="Copy source" aria-label="Copy source">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
@@ -403,7 +410,7 @@
             </button>
           </div>
         </div>
-        <div id="artifact-body" class="flex-1 overflow-y-auto p-4 sm:p-5"></div>
+        <div id="artifact-body" class="flex-1 overflow-y-auto p-3.5 sm:p-5"></div>
       </aside>
     </div>
   </div>
@@ -411,16 +418,16 @@
   <!-- REUSABLE COMPOSER COMPONENT (Moved seamlessly between home slot & bottom dock) -->
   <div id="composer-unit" class="max-w-3xl w-full mx-auto relative">
     <!-- Slash Command Autocomplete Popover -->
-    <div id="slash-menu" class="hidden absolute bottom-full left-0 right-0 mb-2 z-40 rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xl p-1.5 max-h-60 overflow-y-auto animate-fade-up"></div>
+    <div id="slash-menu" class="hidden absolute bottom-full left-0 right-0 mb-2 z-40 rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xl p-1.5 max-h-[45dvh] overflow-y-auto animate-fade-up"></div>
 
-    <!-- Model Selector Rich Popover -->
-    <div id="model-popover" class="hidden absolute bottom-full right-0 mb-2 w-72 z-40 rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xl p-1.5 space-y-0.5 animate-fade-up"></div>
+    <!-- Model Selector Rich Popover (Bottom sheet on mobile, anchored popover on desktop) -->
+    <div id="model-popover" class="hidden fixed sm:absolute left-3 right-3 bottom-3 sm:left-auto sm:right-0 sm:bottom-full sm:w-72 sm:mb-2 z-50 rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl sm:shadow-xl p-2 sm:p-1.5 space-y-0.5 max-h-[65dvh] overflow-y-auto animate-fade-up"></div>
 
     <!-- Style Selector Popover -->
-    <div id="style-popover" class="hidden absolute bottom-full left-0 mb-2 w-64 z-40 rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xl p-1.5 space-y-0.5 animate-fade-up"></div>
+    <div id="style-popover" class="hidden fixed sm:absolute left-3 right-3 bottom-3 sm:left-0 sm:right-auto sm:bottom-full sm:w-64 sm:mb-2 z-50 rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl sm:shadow-xl p-2 sm:p-1.5 space-y-0.5 max-h-[65dvh] overflow-y-auto animate-fade-up"></div>
 
     <!-- Attach Menu Popover -->
-    <div id="attach-popover" class="hidden absolute bottom-full left-0 mb-2 w-64 z-40 rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xl p-1.5 space-y-0.5 animate-fade-up">
+    <div id="attach-popover" class="hidden fixed sm:absolute left-3 right-3 bottom-3 sm:left-0 sm:right-auto sm:bottom-full sm:w-64 sm:mb-2 z-50 rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl sm:shadow-xl p-2 sm:p-1.5 space-y-0.5 max-h-[65dvh] overflow-y-auto animate-fade-up">
       <button onclick="triggerRealFileUpload()" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-[var(--secondary)] text-xs text-left font-medium">
         <span>Upload image or file (or paste ⌘V)</span>
       </button>
@@ -435,30 +442,30 @@
 
     <div id="composer-shell" class="composer-shell rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-sm">
       <!-- Attached File Chips -->
-      <div id="attachment-strip" class="hidden px-3.5 pt-3 flex flex-wrap gap-2"></div>
+      <div id="attachment-strip" class="hidden px-3 pt-2.5 flex flex-wrap gap-2"></div>
 
       <!-- Textarea -->
-      <div class="px-4 pt-3.5 pb-2">
+      <div class="px-3.5 sm:px-4 pt-3 pb-1.5">
         <textarea
           id="prompt-input"
           rows="1"
-          placeholder="How can Flaude politely overcomplicate things today? (Type / for commands)"
-          class="w-full bg-transparent text-sm text-[var(--foreground)] placeholder-[var(--placeholder)] resize-none focus:outline-none max-h-44 leading-relaxed"
+          placeholder="Message Flaude… (/ for commands)"
+          class="w-full bg-transparent text-base sm:text-sm text-[var(--foreground)] placeholder-[var(--placeholder)] resize-none focus:outline-none max-h-40 leading-relaxed"
           onkeydown="handleInputKeydown(event)"
           oninput="handleInputChange(this)"
         ></textarea>
       </div>
 
-      <!-- Composer Toolbar -->
-      <div class="px-3 pb-2.5 pt-1 flex flex-wrap items-center justify-between gap-1.5">
-        <div class="flex items-center gap-1 flex-wrap">
+      <!-- Composer Toolbar (Fits on 1 clean row even at 360px!) -->
+      <div class="px-2.5 sm:px-3 pb-2.5 pt-1 flex items-center justify-between gap-1">
+        <div class="flex items-center gap-0.5 sm:gap-1 min-w-0">
           <!-- Attach File (+) -->
-          <button type="button" id="attach-btn" onclick="toggleComposerPopover('attach')" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors" title="Attach file or drag & drop" aria-label="Attach file">
+          <button type="button" id="attach-btn" onclick="toggleComposerPopover('attach')" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors shrink-0" title="Attach image or file" aria-label="Attach file">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
           </button>
 
           <!-- Extended Overthinking Toggle -->
-          <button type="button" id="overthink-toggle" onclick="toggleOverthinking()" class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-medium border transition-colors" title="Extended Overthinking">
+          <button type="button" id="overthink-toggle" onclick="toggleOverthinking()" class="inline-flex items-center gap-1.5 px-1.5 sm:px-2 py-1 rounded-lg text-xs font-medium border transition-colors shrink-0" title="Extended Overthinking">
             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="9" />
               <polyline points="12 7 12 12 15.5 14" />
@@ -467,7 +474,7 @@
           </button>
 
           <!-- Web Search (Allegedly) Toggle -->
-          <button type="button" id="search-toggle" onclick="toggleWebSearch()" class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-medium border transition-colors" title="Web Search (Allegedly)">
+          <button type="button" id="search-toggle" onclick="toggleWebSearch()" class="inline-flex items-center gap-1.5 px-1.5 sm:px-2 py-1 rounded-lg text-xs font-medium border transition-colors shrink-0" title="Web Search (Allegedly)">
             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="10" />
               <line x1="2" y1="12" x2="22" y2="12" />
@@ -477,21 +484,21 @@
           </button>
 
           <!-- Style Selector Button -->
-          <button type="button" id="style-btn" onclick="toggleComposerPopover('style')" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors" title="Choose Flaude's writing style">
+          <button type="button" id="style-btn" onclick="toggleComposerPopover('style')" class="inline-flex items-center gap-1 px-1.5 sm:px-2 py-1 rounded-lg text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors shrink-0" title="Choose Flaude's writing style">
             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" /></svg>
-            <span id="style-btn-label" class="max-w-[110px] truncate">Normal</span>
+            <span id="style-btn-label" class="hidden sm:inline max-w-[110px] truncate">Normal</span>
           </button>
         </div>
 
-        <div class="flex items-center gap-1.5 ml-auto">
+        <div class="flex items-center gap-1 sm:gap-1.5 ml-auto shrink-0">
           <!-- Model Selector Button -->
-          <button type="button" id="model-btn" onclick="toggleComposerPopover('model')" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors">
-            <span id="model-btn-label">Sonnet-ish 4.5</span>
-            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9" /></svg>
+          <button type="button" id="model-btn" onclick="toggleComposerPopover('model')" class="inline-flex items-center gap-1 px-1.5 sm:px-2 py-1 rounded-lg text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors">
+            <span id="model-btn-label" class="max-w-[95px] sm:max-w-none truncate">Sonnet-ish 4.5</span>
+            <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9" /></svg>
           </button>
 
           <!-- Dictation Mic Button -->
-          <button type="button" id="voice-btn" onclick="toggleVoiceInput()" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors" title="Voice input (parody dictation)" aria-label="Voice input">
+          <button type="button" id="voice-btn" onclick="toggleVoiceInput()" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors shrink-0" title="Voice input (parody dictation)" aria-label="Voice input">
             <svg id="voice-mic-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" y1="19" x2="12" y2="23" /></svg>
             <span id="voice-bars" class="hidden items-center gap-0.5 h-4">
               <span class="voice-bar" style="animation-delay:0s"></span>
@@ -804,8 +811,8 @@
     </div>
   </div>
 
-  <!-- Toast Stack -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <!-- Toast Stack (Top-centered on mobile, bottom-right on desktop) -->
+  <div id="toast-container" class="fixed top-16 left-3 right-3 sm:top-auto sm:left-auto sm:bottom-5 sm:right-5 z-50 flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
 
   <!-- Modular Application Scripts -->
   <script src="./js/data.js"></script>

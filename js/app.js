@@ -394,13 +394,13 @@ function renderSidebar() {
     btn.onclick = () => selectConversation(conv.id);
 
     const renameBtn = document.createElement('button');
-    renameBtn.className = 'opacity-0 group-hover:opacity-100 p-1 rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-opacity';
+    renameBtn.className = 'touch-visible opacity-0 group-hover:opacity-100 p-1 rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-opacity';
     renameBtn.title = 'Rename';
     renameBtn.innerHTML = `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`;
     renameBtn.onclick = (e) => { e.stopPropagation(); renameConversation(conv.id); };
 
     const delBtn = document.createElement('button');
-    delBtn.className = 'opacity-0 group-hover:opacity-100 p-1 mr-0.5 rounded text-[var(--muted-foreground)] hover:text-[var(--error)] transition-opacity';
+    delBtn.className = 'touch-visible opacity-0 group-hover:opacity-100 p-1 mr-0.5 rounded text-[var(--muted-foreground)] hover:text-[var(--error)] transition-opacity';
     delBtn.title = 'Delete';
     delBtn.innerHTML = `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
     delBtn.onclick = (e) => { e.stopPropagation(); deleteConversation(conv.id); };
@@ -428,6 +428,7 @@ function renderHeader() {
     const titles = { projects: 'Flawjects', artifacts: 'Flartifacts', code: 'Flaude Code (CLI)' };
     titleEl.textContent = titles[state.view];
     starBtn.classList.add('hidden');
+    ctxPill.classList.remove('lg:inline-flex');
     ctxPill.classList.add('hidden');
     projPill.classList.add('hidden');
     reopenBtn.classList.add('hidden');
@@ -450,6 +451,7 @@ function renderHeader() {
   if (!conv || conv.messages.length === 0) {
     titleEl.textContent = '';
     starBtn.classList.add('hidden');
+    ctxPill.classList.remove('lg:inline-flex');
     ctxPill.classList.add('hidden');
     reopenBtn.classList.add('hidden');
     reopenBtn.classList.remove('inline-flex');
@@ -464,7 +466,7 @@ function renderHeader() {
       starIcon.setAttribute('stroke', 'currentColor');
     }
 
-    // Token meter calculation
+    // Token meter calculation (desktop lg+ only — never crowd mobile header!)
     const totalChars = conv.messages.reduce((acc, m) => {
       if (m.role === 'user') return acc + m.content.length;
       const v = m.versions[m.activeVersion] || m.versions[0];
@@ -473,7 +475,7 @@ function renderHeader() {
     const tokens = Math.max(42, Math.round(totalChars / 3.6));
     const pct = Math.min(99.9, (tokens / 200000) * 100).toFixed(2);
     ctxPill.textContent = `${tokens.toLocaleString()} tok · ${pct}% context`;
-    ctxPill.classList.remove('hidden');
+    ctxPill.classList.add('hidden', 'lg:inline-flex');
 
     // Latest artifact
     let latestArt = null;
@@ -602,8 +604,8 @@ function renderMessages() {
         wrapper.innerHTML = `
           <div class="group flex flex-col items-end">
             ${filesHtml}
-            <div class="max-w-[88%] sm:max-w-[78%] px-4 py-2.5 rounded-2xl bg-[var(--secondary)] border border-[var(--card-border)] text-sm leading-relaxed whitespace-pre-wrap">${escapeHtml(msg.content)}</div>
-            <div class="opacity-0 group-hover:opacity-100 mt-1 flex items-center gap-1 transition-opacity">
+            <div class="max-w-[88%] sm:max-w-[78%] px-3.5 sm:px-4 py-2.5 rounded-2xl bg-[var(--secondary)] border border-[var(--card-border)] text-sm leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(msg.content)}</div>
+            <div class="touch-visible opacity-0 group-hover:opacity-100 mt-1 flex items-center gap-1 transition-opacity">
               <button onclick="startEditUserMessage(${idx})" class="px-2 py-0.5 rounded-md text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)]">Edit</button>
               <button onclick="copyText(${JSON.stringify(msg.content).replace(/"/g, '&quot;')}, 'Prompt copied.')" class="px-2 py-0.5 rounded-md text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)]">Copy</button>
             </div>
@@ -757,8 +759,8 @@ function toggleBox(id) {
 function renderComposerControls() {
   const ot = document.getElementById('overthink-toggle');
   const ws = document.getElementById('search-toggle');
-  const onCls = 'inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-medium border border-terracotta bg-[#D97757]/15 brand-terracotta transition-colors';
-  const offCls = 'inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-medium border border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors';
+  const onCls = 'inline-flex items-center gap-1.5 px-1.5 sm:px-2 py-1 rounded-lg text-xs font-medium border border-terracotta bg-[#D97757]/15 brand-terracotta transition-colors shrink-0';
+  const offCls = 'inline-flex items-center gap-1.5 px-1.5 sm:px-2 py-1 rounded-lg text-xs font-medium border border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors shrink-0';
   ot.className = state.extendedOverthinking ? onCls : offCls;
   ws.className = state.webSearchEnabled ? onCls : offCls;
 

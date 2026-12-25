@@ -51,6 +51,7 @@ const flaudeCodeState = {
   originalRepo: getInitialVirtualRepo(),
   selectedFile: 'src/auth.ts',
   mode: 'ask', // 'ask' | 'plan' | 'yolo'
+  mobileTab: 'terminal', // 'terminal' | 'repo'
   running: false,
   pendingPrompt: null, // { command, resolve }
   entries: [],
@@ -64,11 +65,9 @@ function initFlaudeCode() {
   if (flaudeCodeState.entries.length === 0) {
     flaudeCodeState.entries.push({
       kind: 'banner',
-      text: `╭───────────────────────────────────────────────────╮
-│ ✻ Welcome to Flaude Code v2.1.0 (Parody)          │
-│   cwd: ~/flawthropic/my-ai-wrapper (main*)        │
-│   Try: /doctor · /cost · /diff · /help · ls       │
-╰───────────────────────────────────────────────────╯`
+      title: '✻ Welcome to Flaude Code v2.1.0 (Parody)',
+      cwd: 'cwd: ~/flawthropic/my-ai-wrapper (main*)',
+      hint: 'Try: /doctor · /cost · /diff · /help · ls'
     });
     flaudeCodeState.entries.push({
       kind: 'assistant',
@@ -76,6 +75,32 @@ function initFlaudeCode() {
     });
   }
   renderFlaudeCode();
+}
+
+function setFlaudeCodeMobileTab(tab) {
+  flaudeCodeState.mobileTab = tab;
+  const termPane = document.getElementById('fc-terminal-pane');
+  const repoPane = document.getElementById('fc-repo-pane');
+  const tBtn = document.getElementById('fc-tab-terminal');
+  const rBtn = document.getElementById('fc-tab-repo');
+  if (!termPane || !repoPane) return;
+
+  const activeCls = 'px-2.5 py-1 rounded-md font-medium bg-[var(--card)] text-[var(--foreground)] shadow-sm';
+  const idleCls = 'px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)]';
+
+  if (tab === 'repo') {
+    termPane.classList.add('hidden', 'lg:flex');
+    repoPane.classList.remove('hidden');
+    repoPane.classList.add('flex');
+    if (tBtn) tBtn.className = idleCls;
+    if (rBtn) rBtn.className = activeCls;
+    renderFlaudeCodeRepo();
+  } else {
+    termPane.classList.remove('hidden');
+    repoPane.classList.add('hidden', 'lg:flex');
+    if (tBtn) tBtn.className = activeCls;
+    if (rBtn) rBtn.className = idleCls;
+  }
 }
 
 function setFlaudeCodeMode(mode) {
@@ -150,18 +175,24 @@ function renderFlaudeCode() {
     const btn = document.getElementById('fc-mode-' + m);
     if (!btn) return;
     btn.className = flaudeCodeState.mode === m
-      ? 'px-2.5 py-1 rounded-lg text-xs font-medium bg-[#D97757]/15 border border-terracotta brand-terracotta'
-      : 'px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+      ? 'px-2 py-1 rounded-lg text-xs font-medium bg-[#D97757]/15 border border-terracotta brand-terracotta'
+      : 'px-2 py-1 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
   });
 
   if (metaEl) {
     const prov = LLM_PROVIDERS[state.llm?.provider || 'pollinations']?.short || 'Free Cloud';
-    metaEl.textContent = `${flaudeCodeState.tokensUsed.toLocaleString()} tok · $0.00 · ${flaudeCodeState.editsMade} edit${flaudeCodeState.editsMade === 1 ? '' : 's'} · ${prov}`;
+    metaEl.textContent = `${flaudeCodeState.tokensUsed.toLocaleString()} tok · $0.00 · ${prov}`;
   }
 
   logEl.innerHTML = flaudeCodeState.entries.map(entry => {
     if (entry.kind === 'banner') {
-      return `<pre class="text-xs font-code brand-terracotta leading-snug overflow-x-auto m-0">${escapeHtml(entry.text)}</pre>`;
+      return `
+        <div class="rounded-xl border border-terracotta/50 bg-[var(--background)] px-3.5 py-2.5 font-code text-xs space-y-0.5">
+          <div class="brand-terracotta font-semibold">${escapeHtml(entry.title || '✻ Welcome to Flaude Code')}</div>
+          <div class="text-[var(--muted-foreground)] truncate">${escapeHtml(entry.cwd || '')}</div>
+          <div class="text-[var(--muted-foreground)]">${escapeHtml(entry.hint || '')}</div>
+        </div>
+      `;
     }
     if (entry.kind === 'user') {
       return `<div class="flex items-start gap-2 pt-2"><span class="font-code text-xs font-bold brand-terracotta shrink-0">❯</span><span class="font-code text-xs sm:text-sm font-medium text-[var(--foreground)] whitespace-pre-wrap">${escapeHtml(entry.text)}</span></div>`;
