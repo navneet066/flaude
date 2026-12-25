@@ -210,8 +210,8 @@ Keep HTML self-contained (inline CSS + JS, responsive, clean warm styling, works
   return prompt;
 }
 
-// Build OpenAI-format message history from the active conversation
-function buildConversationMessages(conv, systemPrompt, latestAttachments = []) {
+// Build OpenAI-format (and multimodal vision) message history from active conversation
+function buildConversationMessages(conv, systemPrompt, latestAttachments = [], supportsVision = true) {
   const msgs = [{ role: 'system', content: systemPrompt }];
   const history = conv.messages.slice(-14); // keep recent context compact for free tiers
 
@@ -220,13 +220,28 @@ function buildConversationMessages(conv, systemPrompt, latestAttachments = []) {
     if (m.role === 'user') {
       let text = m.content;
       const atts = (i === history.length - 1 && latestAttachments.length) ? latestAttachments : (m.attachments || []);
-      if (atts.length > 0) {
-        const fileBlock = atts.map(a =>
+      const textFiles = atts.filter(a => !a.isImage);
+      const imageFiles = atts.filter(a => a.isImage && a.dataUrl);
+
+      if (textFiles.length > 0) {
+        const fileBlock = textFiles.map(a =>
           `\n\n[Attached File: ${a.name} (${a.size || 'unknown'})]\n${a.fullText ? a.fullText.slice(0, 10000) : (a.snippet || '(binary or sample file)')}`
         ).join('');
         text += fileBlock;
       }
-      msgs.push({ role: 'user', content: text });
+
+      if (imageFiles.length > 0 && supportsVision) {
+        const parts = [{ type: 'text', text: text || 'Please analyze the attached image(s).' }];
+        imageFiles.forEach(img => {
+          parts.push({ type: 'image_url', image_url: { url: img.dataUrl } });
+        });
+        msgs.push({ role: 'user', content: parts });
+      } else {
+        if (imageFiles.length > 0) {
+          text += '\n\n' + imageFiles.map(img => `[Attached Image: ${img.name} (${img.width || '?'}×${img.height || '?'}, ${img.size || ''}) — note: local text-only model cannot view pixels directly]`).join('\n');
+        }
+        msgs.push({ role: 'user', content: text });
+      }
     } else if (m.role === 'assistant') {
       const v = m.versions?.[m.activeVersion] || m.versions?.[0];
       if (v && v.content && !v.isStreaming) {
@@ -386,10 +401,24 @@ async function streamGeminiNative({ apiKey, model, messages, signal, onDelta }) 
   const systemMsg = messages.find(m => m.role === 'system')?.content || '';
   const contents = messages
     .filter(m => m.role !== 'system')
-    .map(m => ({
-      role: m.role === 'assistant' ? 'model' : 'user',
-      parts: [{ text: m.content }]
-    }));
+    .map(m => {
+      let parts = [];
+      if (Array.isArray(m.content)) {
+        for (const item of m.content) {
+          if (item.type === 'text' && item.text) {
+            parts.push({ text: item.text });
+          } else if (item.type === 'image_url' && item.image_url?.url) {
+            const match = item.image_url.url.match(/^data:([^;]+);base64,(.+)$/);
+            if (match) {
+              parts.push({ inlineData: { mimeType: match[1], data: match[2] } });
+            }
+          }
+        }
+      } else {
+        parts = [{ text: String(m.content || '') }];
+      }
+      return { role: m.role === 'assistant' ? 'model' : 'user', parts };
+    });
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(cleanKey)}`;
   const res = await fetch(url, {
@@ -494,7 +523,7 @@ async function streamRealFreeLLM({ conv, llmConfig, modelId, styleId, extendedOv
     settings,
     allowArtifacts: true
   });
-  const messages = buildConversationMessages(conv, systemPrompt, attachments);
+  const messages = buildConversationMessages(conv, systemPrompt, attachments, provider !== 'webllm');
 
   _activeAbortController = new AbortController();
   const signal = _activeAbortController.signal;

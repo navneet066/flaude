@@ -324,17 +324,26 @@ function switchView(viewName) {
   document.getElementById('view-chat').classList.toggle('hidden', viewName !== 'chat');
   document.getElementById('view-projects').classList.toggle('hidden', viewName !== 'projects');
   document.getElementById('view-artifacts').classList.toggle('hidden', viewName !== 'artifacts');
+  document.getElementById('view-code').classList.toggle('hidden', viewName !== 'code');
+
+  if (viewName === 'code') toggleArtifactPanel(false);
 
   // Highlight active sidebar nav
   const projBtn = document.getElementById('nav-projects-btn');
   const artBtn = document.getElementById('nav-artifacts-btn');
+  const codeBtn = document.getElementById('nav-code-btn');
   const activeNav = 'w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] text-[var(--foreground)] border border-[var(--card-border)] transition-colors';
   const idleNav = 'w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] border border-transparent transition-colors';
   projBtn.className = viewName === 'projects' ? activeNav : idleNav;
   artBtn.className = viewName === 'artifacts' ? activeNav : idleNav;
+  if (codeBtn) codeBtn.className = viewName === 'code' ? activeNav : idleNav;
 
   if (viewName === 'projects') renderProjectsView();
   if (viewName === 'artifacts') renderArtifactsGallery();
+  if (viewName === 'code') {
+    initFlaudeCode();
+    setTimeout(() => document.getElementById('fc-input')?.focus(), 50);
+  }
   renderHeader();
 }
 
@@ -349,6 +358,7 @@ function renderAll() {
   if (state.view === 'chat') renderMessages();
   if (state.view === 'projects') renderProjectsView();
   if (state.view === 'artifacts') renderArtifactsGallery();
+  if (state.view === 'code') initFlaudeCode();
 }
 
 function renderSidebarStats() {
@@ -414,18 +424,14 @@ function renderHeader() {
   const projPillName = document.getElementById('active-project-pill-name');
   const reopenBtn = document.getElementById('reopen-artifact-btn');
 
-  if (state.view === 'projects') {
-    titleEl.textContent = 'Flawjects';
+  if (state.view === 'projects' || state.view === 'artifacts' || state.view === 'code') {
+    const titles = { projects: 'Flawjects', artifacts: 'Flartifacts', code: 'Flaude Code (CLI)' };
+    titleEl.textContent = titles[state.view];
     starBtn.classList.add('hidden');
     ctxPill.classList.add('hidden');
     projPill.classList.add('hidden');
-    return;
-  }
-  if (state.view === 'artifacts') {
-    titleEl.textContent = 'Flartifacts';
-    starBtn.classList.add('hidden');
-    ctxPill.classList.add('hidden');
-    projPill.classList.add('hidden');
+    reopenBtn.classList.add('hidden');
+    reopenBtn.classList.remove('inline-flex');
     return;
   }
 
@@ -574,7 +580,12 @@ function renderMessages() {
 
     if (msg.role === 'user') {
       const filesHtml = (msg.attachments && msg.attachments.length > 0)
-        ? `<div class="flex flex-wrap justify-end gap-1.5 mb-1.5">${msg.attachments.map(a => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--secondary)] border border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">📎 ${escapeHtml(a.name)}</span>`).join('')}</div>`
+        ? `<div class="flex flex-wrap justify-end gap-2 mb-2">${msg.attachments.map((a, ai) => {
+            if (a.isImage && a.dataUrl) {
+              return `<button type="button" onclick="openMessageImage(${idx}, ${ai})" class="group/img relative rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--card)] shadow-sm hover:border-terracotta transition-colors" title="Click to zoom ${escapeHtml(a.name)}"><img src="${a.dataUrl}" alt="${escapeHtml(a.name)}" class="h-24 max-w-[180px] object-cover block" /><span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/60 text-white text-[10px]">${escapeHtml(a.width ? `${a.width}×${a.height}` : 'IMG')}</span></button>`;
+            }
+            return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--secondary)] border border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">📎 ${escapeHtml(a.name)}</span>`;
+          }).join('')}</div>`
         : '';
 
       if (msg.isEditing) {
@@ -892,6 +903,49 @@ function handleRealFileSelected(e) {
 
 function ingestRealFile(file) {
   const sizeKb = file.size > 1024 ? `${(file.size / 1024).toFixed(1)} KB` : `${file.size} B`;
+
+  if (file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif)$/i.test(file.name)) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const rawUrl = String(reader.result || '');
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 1024;
+        let w = img.naturalWidth || 512;
+        let h = img.naturalHeight || 512;
+        if (w > maxDim || h > maxDim) {
+          const scale = maxDim / Math.max(w, h);
+          w = Math.round(w * scale);
+          h = Math.round(h * scale);
+        }
+        let finalUrl = rawUrl;
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          finalUrl = canvas.toDataURL('image/jpeg', 0.82);
+        } catch (_) {}
+
+        state.pendingAttachments.push({
+          name: file.name || 'pasted-image.jpg',
+          size: sizeKb,
+          isImage: true,
+          width: img.naturalWidth || w,
+          height: img.naturalHeight || h,
+          dataUrl: finalUrl
+        });
+        renderAttachments();
+        showToast(`Attached image ${file.name || 'clipboard'} (${img.naturalWidth}×${img.naturalHeight}). Vision ready!`);
+      };
+      img.onerror = () => showToast('Could not read that image file.');
+      img.src = rawUrl;
+    };
+    reader.readAsDataURL(file);
+    return;
+  }
+
   const reader = new FileReader();
   reader.onload = () => {
     const txt = typeof reader.result === 'string' ? reader.result : '';
@@ -927,6 +981,26 @@ function removeAttachment(i) {
   renderAttachments();
 }
 
+function openImageLightbox(src, caption) {
+  const img = document.getElementById('lightbox-img');
+  const cap = document.getElementById('lightbox-caption');
+  if (!img) return;
+  img.src = src;
+  if (cap) cap.textContent = caption || 'Image Preview';
+  openModal('image-lightbox');
+}
+
+function openMessageImage(msgIdx, attIdx) {
+  const conv = getActiveConversation();
+  const att = conv?.messages?.[msgIdx]?.attachments?.[attIdx];
+  if (att && att.dataUrl) openImageLightbox(att.dataUrl, `${att.name} (${att.width || '?'}×${att.height || '?'})`);
+}
+
+function openPendingImage(attIdx) {
+  const att = state.pendingAttachments?.[attIdx];
+  if (att && att.dataUrl) openImageLightbox(att.dataUrl, `${att.name} (${att.width || '?'}×${att.height || '?'})`);
+}
+
 function renderAttachments() {
   const strip = document.getElementById('attachment-strip');
   if (!strip) return;
@@ -936,13 +1010,29 @@ function renderAttachments() {
     return;
   }
   strip.classList.remove('hidden');
-  strip.innerHTML = state.pendingAttachments.map((a, i) => `
-    <div class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[var(--secondary)] border border-[var(--card-border)] text-xs">
-      <span class="font-medium max-w-[160px] truncate">${escapeHtml(a.name)}</span>
-      <span class="text-[var(--muted-foreground)]">${escapeHtml(a.size || '')}</span>
-      <button type="button" onclick="removeAttachment(${i})" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
-    </div>
-  `).join('');
+  strip.innerHTML = state.pendingAttachments.map((a, i) => {
+    if (a.isImage && a.dataUrl) {
+      return `
+        <div class="relative inline-flex items-center gap-2 p-1 pr-2 rounded-xl bg-[var(--secondary)] border border-[var(--card-border)] text-xs">
+          <button type="button" onclick="openPendingImage(${i})" class="shrink-0 rounded-lg overflow-hidden border border-[var(--border)]">
+            <img src="${a.dataUrl}" alt="${escapeHtml(a.name)}" class="w-10 h-10 object-cover block" />
+          </button>
+          <div class="min-w-0 max-w-[130px]">
+            <div class="font-medium truncate">${escapeHtml(a.name)}</div>
+            <div class="text-[11px] text-[var(--muted-foreground)]">${escapeHtml(a.width ? `${a.width}×${a.height}` : (a.size || 'Image'))}</div>
+          </div>
+          <button type="button" onclick="removeAttachment(${i})" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] ml-0.5">✕</button>
+        </div>
+      `;
+    }
+    return `
+      <div class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[var(--secondary)] border border-[var(--card-border)] text-xs">
+        <span class="font-medium max-w-[160px] truncate">${escapeHtml(a.name)}</span>
+        <span class="text-[var(--muted-foreground)]">${escapeHtml(a.size || '')}</span>
+        <button type="button" onclick="removeAttachment(${i})" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+      </div>
+    `;
+  }).join('');
 }
 
 // Voice Input (Real SpeechRecognition if supported, witty parody fallback otherwise)
@@ -1691,6 +1781,25 @@ function setupDragAndDrop() {
     const files = e.dataTransfer?.files;
     if (files && files.length > 0) ingestRealFile(files[0]);
   });
+
+  // Support pasting screenshots/images directly into composer (Ctrl/Cmd+V)
+  const inp = document.getElementById('prompt-input');
+  if (inp) {
+    inp.addEventListener('paste', e => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type && item.type.startsWith('image/')) {
+          const blob = item.getAsFile();
+          if (blob) {
+            e.preventDefault();
+            ingestRealFile(blob);
+            break;
+          }
+        }
+      }
+    });
+  }
 }
 
 function setupSplitResizer() {
@@ -1973,6 +2082,7 @@ function saveLLMConfig() {
   saveState();
   closeModal('llm-modal');
   renderLLMStatusPill();
+  if (state.view === 'code' && typeof renderFlaudeCode === 'function') renderFlaudeCode();
   const meta = LLM_PROVIDERS[state.llm.provider];
   showToast(`AI Engine set to ${meta.name}!`);
 }
@@ -1986,7 +2096,7 @@ document.addEventListener('keydown', (e) => {
     startNewChat();
   } else if (e.key === 'Escape') {
     closeAllComposerPopovers();
-    ['search-modal', 'settings-modal', 'pricing-modal', 'project-modal', 'usage-modal', 'shortcuts-modal', 'llm-modal'].forEach(closeModal);
+    ['search-modal', 'settings-modal', 'pricing-modal', 'project-modal', 'usage-modal', 'shortcuts-modal', 'llm-modal', 'image-lightbox'].forEach(closeModal);
   }
 });
 

@@ -59,9 +59,14 @@ function generateFlaudeReply(prompt, opts) {
   let followups = ['Actually, you’re wrong', 'Make it 40% more corporate', 'Rewrite this in Rust'];
   let sources = webSearch ? buildFakeSources(topic) : [];
 
-  // 0. Inspect Attached Files first if present
+  // 0. Inspect Attached Files & Images first if present
   let fileIntro = '';
-  if (attachments.length > 0) {
+  const imgAtt = attachments.find(a => a.isImage);
+  if (imgAtt) {
+    thinking.push(`Examining attached image "${imgAtt.name}" (${imgAtt.width || '?'}×${imgAtt.height || '?'}, ${imgAtt.size || ''}) with museum-curator intensity.`);
+    thinking.push('Note: Offline Parody mode cannot literally see pixels — projecting confident aesthetic opinions anyway.');
+    fileIntro = `I’ve studied **\`${imgAtt.name}\`** (${imgAtt.width || '?'}×${imgAtt.height || '?'}) with deep editorial appreciation.\n\n- **Visual Composition:** Bold choice of pixels. Strong alignment, minimal chaos, subtly radiating Q3 energy.\n- **Pro Tip:** Switch the top-right **AI Engine** pill to **Gemini Free** or **OpenRouter :free** (both $0) to let a real vision model inspect every actual pixel in this image!\n\n`;
+  } else if (attachments.length > 0) {
     const f = attachments[0];
     thinking.push(`Scanning attached file "${f.name}" (${f.size || '2.4 KB'}) with ceremonial seriousness.`);
     thinking.push('Pretending I read every single line in 14 milliseconds.');

@@ -27,19 +27,22 @@ Click the **Free Cloud** status pill in the top bar (or open the Model Selector 
 - **Dynamic Flaude System Prompting**: Real models stay in Flaude's deadpan-professional character, obey your chosen persona (*Sonnet-ish 4.5*, *Opus Overthinking*, *Haiku Blunt*, *3.5 Apologist*), 6 writing styles, live **Calibration Dials** (*Sycophancy*, *Caveat Density*, *Urge to Rewrite in Rust*), and **Flawject** custom instructions.
 - **Live Extended Overthinking**: Streams real `<overthink>` / native model reasoning inside collapsible chain-of-thought accordions.
 - **Live AI-Generated + 7 Built-In Flartifacts**: Ask Flaude to build any interactive HTML/CSS/JS app or widget and it renders live inside a sandboxed split-pane preview (with **Preview / Code**, **Copy**, and **Download**), alongside 7 built-in Flartifacts (*Live Meeting Cost Ticker*, *Playable Apology Clicker*, *Procrastination ROI Calculator*, *Diplomatic Meeting Decliner*, *Corporate Apology Studio*, *Cereal-as-Soup Legal Memo*, and *Rust Build Simulator*).
+- **Multimodal Image Vision**: Upload, drag-and-drop, or paste (`Ctrl/⌘+V`) screenshots and images directly into the composer with thumbnail previews and click-to-zoom lightbox — sent natively as multimodal vision payloads to **OpenRouter `:free`**, **Gemini 2.5 Flash**, **Pollinations**, **Groq**, and **Custom/Ollama** (with deadpan art-critic parody in offline mode).
+- **Flaude Code (Interactive CLI Parody of Claude Code)**: Built-in terminal view with an editable virtual repo (`src/auth.ts`, `src/index.ts`, `src/pricing.ts`, `package.json`), animated tool traces (`Read`, `Grep`, `Edit`, `Bash`), color-coded unified diffs, interactive permission prompts (*Allow once* / *Auto-Accept* / *No, apologize instead*), permission modes (*Ask*, *Plan*, *Auto-Accept*), CLI commands (`/doctor`, `/cost`, `/diff`, `/compact`, `ls`, `cat`, `npm test`), and live real-LLM coding responses.
 - **Claude-Identical Power-User UX**: Centered-to-docked composer, 5 category pills, `⌘K` search palette, drag-and-drop real file reading, slash commands (`/apologize`, `/overthink`, `/flartifact`, `/ticker`, `/roast`, `/rust`, `/tldr`), inline message editing, and `< 1 / 2 >` retry branching.
 
 ## Project Structure
 
 ```text
-├── index.html          # Main Claude-parody layout & Free AI Engine modal
+├── index.html          # Main Claude-parody layout, Flaude Code CLI & Free AI Engine modal
 ├── styles.css          # Warm parchment light / charcoal dark editorial theme
 └── js/
     ├── data.js         # Models, styles, categories, slash commands & seed data
     ├── flartifacts.js  # 7 built-in interactive Flartifacts + live sandboxed AI Flartifact renderer
-    ├── llm.js          # Real free LLM providers (SSE streaming, WebGPU WebLLM, prompt compiler)
+    ├── llm.js          # Real free LLM providers (SSE streaming, Vision, WebGPU WebLLM)
     ├── engine.js       # Offline parody fallback engine
-    └── app.js          # Full UI controller, branching, Flawjects & localStorage
+    ├── flaude-code.js  # Interactive Flaude Code terminal & editable virtual repo
+    └── app.js          # Full UI controller, image paste/lightbox, branching & localStorage
 ```
 
 ## Running Locally
