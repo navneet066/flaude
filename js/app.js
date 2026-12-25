@@ -33,7 +33,21 @@ function getDefaultState() {
       sycophancy: 70,
       caveats: 65,
       rustUrge: 45
-    }
+    },
+    llm: {
+      provider: 'pollinations',
+      fallbackToDemo: true,
+      configs: {
+        pollinations: { model: 'openai', apiKey: '' },
+        webllm: { model: 'Llama-3.2-1B-Instruct-q4f16_1-MLC' },
+        openrouter: { model: 'openrouter/free', apiKey: '' },
+        gemini: { model: 'gemini-2.5-flash', apiKey: '' },
+        groq: { model: 'llama-3.3-70b-versatile', apiKey: '' },
+        custom: { model: 'llama3.2', apiKey: '', baseUrl: 'http://localhost:11434/v1' },
+        demo: { model: 'flaude-scripted' }
+      }
+    },
+    dynamicArtifacts: {}
   };
 }
 
@@ -43,14 +57,31 @@ function loadState() {
     const raw = localStorage.getItem(FLAUDE_STORAGE_KEY);
     if (!raw) return base;
     const saved = JSON.parse(raw);
-    return {
+    const mergedLlm = {
+      ...base.llm,
+      ...(saved.llm || {}),
+      configs: {
+        ...base.llm.configs,
+        ...((saved.llm && saved.llm.configs) || {})
+      }
+    };
+    const next = {
       ...base,
       ...saved,
       settings: { ...base.settings, ...(saved.settings || {}) },
+      llm: mergedLlm,
+      dynamicArtifacts: saved.dynamicArtifacts || {},
       isGenerating: false,
       stopRequested: false,
       pendingAttachments: []
     };
+    // Rehydrate saved live AI Flartifacts
+    Object.values(next.dynamicArtifacts).forEach(art => {
+      if (art && art.id && art.code && typeof registerDynamicArtifact === 'function') {
+        registerDynamicArtifact(art);
+      }
+    });
+    return next;
   } catch (_) {
     return base;
   }
@@ -72,7 +103,9 @@ function saveState() {
       rustCount: state.rustCount,
       humilityPct: state.humilityPct,
       plan: state.plan,
-      settings: state.settings
+      settings: state.settings,
+      llm: state.llm,
+      dynamicArtifacts: state.dynamicArtifacts
     };
     localStorage.setItem(FLAUDE_STORAGE_KEY, JSON.stringify(toSave));
   } catch (_) {}
@@ -309,6 +342,7 @@ function renderAll() {
   renderSidebar();
   renderSidebarStats();
   renderHeader();
+  renderLLMStatusPill();
   renderComposerControls();
   renderAttachments();
   renderCategoryPills();
@@ -654,7 +688,7 @@ function renderMessages() {
           <button onclick="rateMessage('down')" class="p-1.5 rounded-lg hover:bg-[var(--card)] hover:text-[var(--error)] transition-colors" title="Trigger immediate apology">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>
           </button>
-          <span class="ml-1 text-xs opacity-75">${escapeHtml(modelInfo.short)}</span>
+          <span class="ml-1 text-xs opacity-75">${escapeHtml(modelInfo.short)}${ver.realModelLabel ? ` · ${escapeHtml(ver.realModelLabel)}` : ''}</span>
         </div>
       `;
 
@@ -735,6 +769,7 @@ function toggleComposerPopover(which) {
   if (!wasHidden) return;
 
   if (which === 'model') {
+    const provInfo = LLM_PROVIDERS[state.llm.provider] || LLM_PROVIDERS.pollinations;
     target.innerHTML = Object.values(MODELS).map(m => {
       const sel = state.selectedModel === m.id;
       return `
@@ -749,7 +784,13 @@ function toggleComposerPopover(which) {
           ${sel ? '<span class="brand-terracotta text-sm font-bold">✓</span>' : ''}
         </button>
       `;
-    }).join('');
+    }).join('') + `
+      <div class="my-1 border-t border-[var(--card-border)]"></div>
+      <button type="button" onclick="closeAllComposerPopovers(); openLLMModal();" class="w-full text-left px-3 py-2 rounded-xl hover:bg-[var(--secondary)] transition-colors flex items-center justify-between gap-2 text-xs">
+        <span class="font-medium brand-terracotta">Under the hood: ${escapeHtml(provInfo.short)}</span>
+        <span class="text-[var(--muted-foreground)]">Configure →</span>
+      </button>
+    `;
   } else if (which === 'style') {
     target.innerHTML = Object.values(STYLES).map(s => {
       const sel = state.selectedStyle === s.id;
@@ -859,7 +900,8 @@ function ingestRealFile(file) {
       name: file.name,
       size: sizeKb,
       lines,
-      snippet: txt.slice(0, 120).replace(/\s+/g, ' ').trim()
+      snippet: txt.slice(0, 120).replace(/\s+/g, ' ').trim(),
+      fullText: txt.slice(0, 15000)
     });
     renderAttachments();
     showToast(`Attached ${file.name} (${sizeKb}). Ready to overanalyze.`);
@@ -1029,6 +1071,7 @@ function setGeneratingUI(active) {
 function handleSendOrStop() {
   if (state.isGenerating) {
     state.stopRequested = true;
+    abortActiveLLMStream();
     showToast('Stopped mid-caveat.');
   } else {
     sendMessage();
@@ -1071,31 +1114,38 @@ async function sendMessage() {
   await streamAssistantReply(conv, finalText, attachments, null);
 }
 
+function getActiveLLMConfig() {
+  const provider = state.llm?.provider || 'pollinations';
+  const cfg = (state.llm?.configs && state.llm.configs[provider]) || {};
+  const meta = LLM_PROVIDERS[provider] || LLM_PROVIDERS.pollinations;
+  return {
+    provider,
+    model: cfg.model || meta.defaultModel,
+    apiKey: cfg.apiKey || '',
+    baseUrl: cfg.baseUrl || meta.defaultBaseUrl || ''
+  };
+}
+
 async function streamAssistantReply(conv, promptText, attachments, targetAssistantIdx) {
   state.stopRequested = false;
   setGeneratingUI(true);
 
   const proj = state.projects.find(p => p.id === conv.projectId) || null;
-  const reply = generateFlaudeReply(promptText, {
-    modelId: state.selectedModel,
-    styleId: state.selectedStyle,
-    webSearch: state.webSearchEnabled,
-    attachments: attachments || [],
-    project: proj,
-    settings: state.settings
-  });
-
   const useThinking = state.extendedOverthinking || state.selectedModel === 'opus-overthink' || promptText.trim().startsWith('/overthink');
+  const llmConfig = getActiveLLMConfig();
+  const providerMeta = LLM_PROVIDERS[llmConfig.provider] || LLM_PROVIDERS.demo;
+  const startTime = performance.now();
 
   const newVersion = {
     model: state.selectedModel,
+    realModelLabel: '',
     thinking: useThinking ? [] : null,
-    thinkingSeconds: reply.thinkingSeconds,
+    thinkingSeconds: '…',
     isThinkingLive: useThinking,
-    sources: reply.sources || [],
+    sources: state.webSearchEnabled ? buildFakeSources(extractTopic(promptText)) : [],
     content: '',
     artifactId: null,
-    followups: reply.followups || [],
+    followups: [],
     isStreaming: true
   };
 
@@ -1108,36 +1158,136 @@ async function streamAssistantReply(conv, promptText, attachments, targetAssista
   }
   renderMessages();
 
-  if (useThinking && reply.thinking.length > 0) {
-    for (const step of reply.thinking) {
-      if (state.stopRequested) break;
-      newVersion.thinking.push(step);
-      renderMessages();
-      await sleep(state.selectedModel === 'opus-overthink' ? 460 : 300);
+  const canTryRealModel = llmConfig.provider !== 'demo' && (!providerMeta.requiresKey || Boolean(llmConfig.apiKey?.trim()));
+  let usedRealModel = false;
+
+  if (canTryRealModel) {
+    try {
+      let lastRender = 0;
+      const result = await streamRealFreeLLM({
+        conv,
+        llmConfig,
+        modelId: state.selectedModel,
+        styleId: state.selectedStyle,
+        extendedOverthinking: useThinking,
+        project: proj,
+        settings: state.settings,
+        attachments: attachments || [],
+        onWebLLMProgress: (rep) => {
+          const pct = Math.round((rep.progress || 0) * 100);
+          newVersion.thinking = [`[Local WebGPU ${pct}%] ${rep.text || 'Loading model weights into browser cache…'}`];
+          newVersion.isThinkingLive = true;
+          renderMessages();
+        },
+        onUpdate: (u) => {
+          if (u.thinkingLines && u.thinkingLines.length > 0) {
+            newVersion.thinking = u.thinkingLines;
+            newVersion.isThinkingLive = u.isThinkingOpen;
+          } else if (u.content && newVersion.isThinkingLive) {
+            newVersion.isThinkingLive = false;
+          }
+          newVersion.content = u.content;
+          const shortModel = (u.resolvedModel || llmConfig.model || '').split('/').pop().slice(0, 28);
+          newVersion.realModelLabel = `${providerMeta.short}${shortModel ? ` (${shortModel})` : ''}`;
+          const now = performance.now();
+          if (now - lastRender > 45) {
+            lastRender = now;
+            renderMessages();
+          }
+        }
+      });
+
+      usedRealModel = true;
+      const elapsed = ((performance.now() - startTime) / 1000).toFixed(1) + 's';
+      newVersion.thinkingSeconds = elapsed;
+      newVersion.isThinkingLive = false;
+      if (result.thinkingLines && result.thinkingLines.length > 0) {
+        newVersion.thinking = result.thinkingLines;
+      } else {
+        newVersion.thinking = null;
+      }
+      newVersion.content = result.content || newVersion.content;
+      const shortModel = (result.resolvedModel || llmConfig.model || '').split('/').pop().slice(0, 28);
+      newVersion.realModelLabel = `${providerMeta.short}${shortModel ? ` (${shortModel})` : ''}`;
+      newVersion.followups = ['Actually, you’re wrong', 'Make it 40% more corporate', 'Build an interactive HTML widget for this'];
+
+      if (result.generatedArtifact && !state.stopRequested) {
+        const dynId = registerDynamicArtifact(result.generatedArtifact);
+        state.dynamicArtifacts[dynId] = { id: dynId, ...result.generatedArtifact };
+        newVersion.artifactId = dynId;
+        openArtifact(dynId);
+      }
+    } catch (err) {
+      if (state.stopRequested || err.name === 'AbortError') {
+        usedRealModel = true;
+        newVersion.isThinkingLive = false;
+        newVersion.content = (newVersion.content || '') + (newVersion.content ? ' *[gracefully interrupted]*' : '*[gracefully interrupted]*');
+      } else if (!state.llm.fallbackToDemo) {
+        usedRealModel = true;
+        newVersion.isThinkingLive = false;
+        newVersion.thinking = null;
+        newVersion.realModelLabel = `${providerMeta.short} · error`;
+        newVersion.content = `**Connection hiccup with ${providerMeta.name}**\n\n> \`${err.message}\`\n\nClick the **${providerMeta.short}** badge in the top right to paste a free API key (OpenRouter / Gemini / Groq — $0, no card), switch to **Browser WebGPU (Local)**, or enable automatic offline fallback.`;
+        showToast(`${providerMeta.short} unavailable — open AI Engine to switch.`);
+      } else {
+        showToast(`${providerMeta.short} busy (${err.message.slice(0, 48)}) — switched to Offline Parody.`);
+      }
     }
-    newVersion.isThinkingLive = false;
-    renderMessages();
+  } else if (llmConfig.provider !== 'demo' && providerMeta.requiresKey && !llmConfig.apiKey?.trim()) {
+    showToast(`Add your free ${providerMeta.short} key in the top-right AI Engine menu (using Offline Parody for now).`);
   }
 
-  const tokens = reply.content.split(/(\s+)/);
-  const speed = (MODELS[state.selectedModel] || MODELS['sonnet-ish']).speedMs;
-  for (let i = 0; i < tokens.length; i++) {
-    if (state.stopRequested) {
-      newVersion.content += ' *[gracefully interrupted]*';
-      break;
+  // Seamless Offline Parody Engine fallback (or when Demo mode selected)
+  if (!usedRealModel) {
+    const reply = generateFlaudeReply(promptText, {
+      modelId: state.selectedModel,
+      styleId: state.selectedStyle,
+      webSearch: state.webSearchEnabled,
+      attachments: attachments || [],
+      project: proj,
+      settings: state.settings
+    });
+
+    newVersion.thinking = useThinking ? [] : null;
+    newVersion.thinkingSeconds = reply.thinkingSeconds;
+    newVersion.isThinkingLive = useThinking;
+    newVersion.sources = reply.sources || [];
+    newVersion.followups = reply.followups || [];
+    newVersion.realModelLabel = 'Offline Parody';
+    renderMessages();
+
+    if (useThinking && reply.thinking.length > 0) {
+      for (const step of reply.thinking) {
+        if (state.stopRequested) break;
+        newVersion.thinking.push(step);
+        renderMessages();
+        await sleep(state.selectedModel === 'opus-overthink' ? 440 : 280);
+      }
+      newVersion.isThinkingLive = false;
+      renderMessages();
     }
-    newVersion.content += tokens[i];
-    if (i % 3 === 0 || i === tokens.length - 1) renderMessages();
-    await sleep(speed);
+
+    const tokens = reply.content.split(/(\s+)/);
+    const speed = (MODELS[state.selectedModel] || MODELS['sonnet-ish']).speedMs;
+    for (let i = 0; i < tokens.length; i++) {
+      if (state.stopRequested) {
+        newVersion.content += ' *[gracefully interrupted]*';
+        break;
+      }
+      newVersion.content += tokens[i];
+      if (i % 3 === 0 || i === tokens.length - 1) renderMessages();
+      await sleep(speed);
+    }
+
+    if (!state.stopRequested && reply.artifactId) {
+      newVersion.artifactId = reply.artifactId;
+      openArtifact(reply.artifactId);
+    }
   }
 
   newVersion.isStreaming = false;
-  if (!state.stopRequested && reply.artifactId) {
-    newVersion.artifactId = reply.artifactId;
-    openArtifact(reply.artifactId);
-  }
-
-  bumpHumility(reply.isApology, /rust/i.test(reply.content));
+  const saidSorry = /absolutely right|apologiz|oversight/i.test(newVersion.content);
+  bumpHumility(saidSorry, /\brust\b/i.test(newVersion.content));
   setGeneratingUI(false);
   saveState();
   renderMessages();
@@ -1574,6 +1724,259 @@ document.addEventListener('click', (e) => {
   }
 });
 
+// ============================================================================
+// Free AI Engine Modal Controller
+// ============================================================================
+
+let _modalDraftProvider = 'pollinations';
+let _modalDraftConfigs = {};
+
+function renderLLMStatusPill() {
+  const dot = document.getElementById('llm-status-dot');
+  const lbl = document.getElementById('llm-status-label');
+  if (!dot || !lbl) return;
+
+  const cfg = getActiveLLMConfig();
+  const meta = LLM_PROVIDERS[cfg.provider] || LLM_PROVIDERS.demo;
+  const needsKey = meta.requiresKey && !cfg.apiKey?.trim();
+
+  if (cfg.provider === 'demo') {
+    dot.className = 'w-2 h-2 rounded-full bg-[#D97757] shrink-0';
+    lbl.textContent = 'Offline Parody';
+  } else if (needsKey) {
+    dot.className = 'w-2 h-2 rounded-full bg-[var(--warning)] shrink-0';
+    lbl.textContent = `${meta.short} (Add Key)`;
+  } else {
+    dot.className = 'w-2 h-2 rounded-full bg-[var(--success)] shrink-0';
+    lbl.textContent = meta.short;
+  }
+}
+
+function openLLMModal() {
+  _modalDraftProvider = state.llm.provider || 'pollinations';
+  _modalDraftConfigs = JSON.parse(JSON.stringify(state.llm.configs || {}));
+  document.getElementById('llm-fallback-check').checked = state.llm.fallbackToDemo !== false;
+  document.getElementById('llm-test-result').textContent = '';
+  renderLLMModalBody();
+  openModal('llm-modal');
+}
+
+function stashCurrentLLMInputs() {
+  const meta = LLM_PROVIDERS[_modalDraftProvider];
+  if (!meta) return;
+  const cur = _modalDraftConfigs[_modalDraftProvider] || {};
+  const keyInp = document.getElementById('llm-apikey-input');
+  const baseInp = document.getElementById('llm-baseurl-input');
+  const customModel = document.getElementById('llm-model-custom')?.value.trim();
+  const selModel = document.getElementById('llm-model-select')?.value;
+
+  if (keyInp && !document.getElementById('llm-apikey-wrap').classList.contains('hidden')) {
+    cur.apiKey = keyInp.value.trim();
+  }
+  if (baseInp && !document.getElementById('llm-baseurl-wrap').classList.contains('hidden')) {
+    cur.baseUrl = baseInp.value.trim();
+  }
+  if (!document.getElementById('llm-model-wrap').classList.contains('hidden')) {
+    cur.model = customModel || selModel || meta.defaultModel;
+  }
+  _modalDraftConfigs[_modalDraftProvider] = cur;
+}
+
+function selectLLMProvider(id) {
+  stashCurrentLLMInputs();
+  _modalDraftProvider = id;
+  document.getElementById('llm-test-result').textContent = '';
+  renderLLMModalBody();
+}
+
+function renderLLMModalBody() {
+  const grid = document.getElementById('llm-provider-grid');
+  grid.innerHTML = Object.values(LLM_PROVIDERS).map(p => {
+    const active = p.id === _modalDraftProvider;
+    return `
+      <button type="button" onclick="selectLLMProvider('${p.id}')" class="text-left p-2.5 rounded-xl border transition-all ${active ? 'bg-[var(--background)] border-terracotta shadow-sm' : 'bg-[var(--background)]/50 hover:bg-[var(--secondary)] border-[var(--card-border)]'}">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-semibold text-xs truncate">${escapeHtml(p.name)}</span>
+          <span class="px-1.5 py-0.5 rounded text-[11px] shrink-0 ${active ? 'bg-[#D97757]/15 brand-terracotta font-medium' : 'bg-[var(--secondary)] text-[var(--muted-foreground)]'}">${escapeHtml(p.badge)}</span>
+        </div>
+      </button>
+    `;
+  }).join('');
+
+  const meta = LLM_PROVIDERS[_modalDraftProvider] || LLM_PROVIDERS.pollinations;
+  const cur = _modalDraftConfigs[_modalDraftProvider] || { model: meta.defaultModel, apiKey: '', baseUrl: meta.defaultBaseUrl || '' };
+
+  document.getElementById('llm-cfg-title').textContent = meta.name;
+  document.getElementById('llm-cfg-desc').textContent = meta.desc;
+
+  const keyLink = document.getElementById('llm-key-link');
+  if (meta.keyUrl) {
+    keyLink.href = meta.keyUrl;
+    keyLink.textContent = meta.requiresKey ? 'Get Free Key →' : 'Optional Key →';
+    keyLink.classList.remove('hidden');
+  } else {
+    keyLink.classList.add('hidden');
+  }
+
+  // Base URL (Custom/Ollama)
+  const baseWrap = document.getElementById('llm-baseurl-wrap');
+  const baseInp = document.getElementById('llm-baseurl-input');
+  if (meta.id === 'custom') {
+    baseWrap.classList.remove('hidden');
+    baseInp.value = cur.baseUrl || meta.defaultBaseUrl || 'http://localhost:11434/v1';
+  } else {
+    baseWrap.classList.add('hidden');
+  }
+
+  // API Key field (shown for keyed providers + optional for pollinations & custom)
+  const keyWrap = document.getElementById('llm-apikey-wrap');
+  const keyInp = document.getElementById('llm-apikey-input');
+  const keyHint = document.getElementById('llm-apikey-hint');
+  if (['openrouter', 'gemini', 'groq', 'pollinations', 'custom'].includes(meta.id)) {
+    keyWrap.classList.remove('hidden');
+    keyInp.value = cur.apiKey || '';
+    keyInp.placeholder = meta.keyPlaceholder || (meta.id === 'pollinations' ? 'Optional free pk_ key from enter.pollinations.ai' : 'Optional API key');
+    keyHint.textContent = meta.requiresKey ? '(free, no credit card — stored only in your browser)' : '(optional — works without a key)';
+  } else {
+    keyWrap.classList.add('hidden');
+  }
+
+  // Model selector
+  const modelWrap = document.getElementById('llm-model-wrap');
+  const sel = document.getElementById('llm-model-select');
+  const customInp = document.getElementById('llm-model-custom');
+  const refreshBtn = document.getElementById('llm-refresh-models-btn');
+
+  if (meta.id === 'demo') {
+    modelWrap.classList.add('hidden');
+  } else {
+    modelWrap.classList.remove('hidden');
+    refreshBtn.classList.toggle('hidden', !['openrouter', 'groq'].includes(meta.id));
+    populateModelSelect(meta.models, cur.model || meta.defaultModel);
+    const inList = meta.models.some(m => m.id === cur.model);
+    customInp.value = inList ? '' : (cur.model || '');
+  }
+
+  // WebGPU section
+  const wgWrap = document.getElementById('llm-webgpu-wrap');
+  const wgBadge = document.getElementById('webgpu-support-badge');
+  if (meta.id === 'webllm') {
+    wgWrap.classList.remove('hidden');
+    if (navigator.gpu) {
+      wgBadge.textContent = _webllmLoadedModel ? `✓ Loaded in GPU: ${_webllmLoadedModel}` : '✓ WebGPU detected! Model downloads once and caches locally.';
+    } else {
+      wgBadge.textContent = '⚠ WebGPU unavailable in this browser — try Chrome/Edge desktop or OpenRouter Free.';
+    }
+  } else {
+    wgWrap.classList.add('hidden');
+  }
+
+  document.getElementById('llm-test-row').classList.toggle('hidden', meta.id === 'demo');
+}
+
+function populateModelSelect(modelsList, selectedId) {
+  const sel = document.getElementById('llm-model-select');
+  sel.innerHTML = modelsList.map(m => `<option value="${escapeHtml(m.id)}" ${m.id === selectedId ? 'selected' : ''}>${escapeHtml(m.label)}</option>`).join('');
+}
+
+function onLLMModelSelectChange(val) {
+  document.getElementById('llm-model-custom').value = '';
+  const cur = _modalDraftConfigs[_modalDraftProvider] || {};
+  cur.model = val;
+  _modalDraftConfigs[_modalDraftProvider] = cur;
+}
+
+async function refreshProviderModels() {
+  stashCurrentLLMInputs();
+  const btn = document.getElementById('llm-refresh-models-btn');
+  const orig = btn.textContent;
+  btn.textContent = 'Fetching…';
+  try {
+    const cur = _modalDraftConfigs[_modalDraftProvider] || {};
+    const list = await fetchLiveFreeModels(_modalDraftProvider, cur.apiKey);
+    if (list.length > 0) {
+      LLM_PROVIDERS[_modalDraftProvider].models = list;
+      populateModelSelect(list, cur.model || list[0].id);
+      showToast(`Loaded ${list.length} live free models!`);
+    }
+  } catch (err) {
+    showToast(`Could not fetch models: ${err.message}`);
+  } finally {
+    btn.textContent = orig;
+  }
+}
+
+async function preloadWebLLMFromModal() {
+  stashCurrentLLMInputs();
+  const model = _modalDraftConfigs.webllm?.model || LLM_PROVIDERS.webllm.defaultModel;
+  const wrap = document.getElementById('webgpu-progress-wrap');
+  const bar = document.getElementById('webgpu-progress-bar');
+  const txt = document.getElementById('webgpu-progress-text');
+  const btn = document.getElementById('webgpu-load-btn');
+
+  wrap.classList.remove('hidden');
+  btn.disabled = true;
+  btn.textContent = 'Downloading…';
+  try {
+    await loadWebLLMModel(model, (rep) => {
+      const pct = Math.max(2, Math.min(100, Math.round((rep.progress || 0) * 100)));
+      bar.style.width = pct + '%';
+      txt.textContent = rep.text || `Loading ${pct}%…`;
+    });
+    bar.style.width = '100%';
+    txt.textContent = `Ready! ${model} is cached in browser GPU.`;
+    document.getElementById('webgpu-support-badge').textContent = `✓ Loaded in GPU: ${model}`;
+    showToast('Local WebGPU model loaded and ready!');
+  } catch (err) {
+    txt.textContent = `Error: ${err.message}`;
+    showToast(err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Load Model in Browser GPU';
+  }
+}
+
+async function runLLMConnectionTest() {
+  stashCurrentLLMInputs();
+  const resEl = document.getElementById('llm-test-result');
+  const btn = document.getElementById('llm-test-btn');
+  const meta = LLM_PROVIDERS[_modalDraftProvider];
+  const cur = _modalDraftConfigs[_modalDraftProvider] || {};
+
+  btn.disabled = true;
+  resEl.textContent = 'Testing live connection…';
+  resEl.className = 'text-xs text-[var(--muted-foreground)] truncate max-w-sm';
+
+  try {
+    const out = await testLLMConnection({
+      provider: _modalDraftProvider,
+      model: cur.model || meta.defaultModel,
+      apiKey: cur.apiKey || '',
+      baseUrl: cur.baseUrl || meta.defaultBaseUrl || ''
+    });
+    resEl.textContent = `✓ Connected in ${out.ms}ms (${out.model})`;
+    resEl.className = 'text-xs text-[var(--success)] font-medium truncate max-w-sm';
+    showToast(`Live connection verified in ${out.ms}ms!`);
+  } catch (err) {
+    resEl.textContent = `✕ ${err.message}`;
+    resEl.className = 'text-xs text-[var(--error)] truncate max-w-sm';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function saveLLMConfig() {
+  stashCurrentLLMInputs();
+  state.llm.provider = _modalDraftProvider;
+  state.llm.configs = _modalDraftConfigs;
+  state.llm.fallbackToDemo = document.getElementById('llm-fallback-check').checked;
+  saveState();
+  closeModal('llm-modal');
+  renderLLMStatusPill();
+  const meta = LLM_PROVIDERS[state.llm.provider];
+  showToast(`AI Engine set to ${meta.name}!`);
+}
+
 document.addEventListener('keydown', (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault();
@@ -1583,7 +1986,7 @@ document.addEventListener('keydown', (e) => {
     startNewChat();
   } else if (e.key === 'Escape') {
     closeAllComposerPopovers();
-    ['search-modal', 'settings-modal', 'pricing-modal', 'project-modal', 'usage-modal', 'shortcuts-modal'].forEach(closeModal);
+    ['search-modal', 'settings-modal', 'pricing-modal', 'project-modal', 'usage-modal', 'shortcuts-modal', 'llm-modal'].forEach(closeModal);
   }
 });
 
@@ -1594,3 +1997,4 @@ initTheme();
 setupDragAndDrop();
 setupSplitResizer();
 renderAll();
+

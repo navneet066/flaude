@@ -2,51 +2,52 @@
 
 > **Thoughtfully Flawed AI** — by *Flawthropic*
 
-**Flaude** is a next-level, deadpan-professional parody of Claude.ai — recreating the editorial interface, interactions, and workflows down to the smallest details, while turning every prompt into razor-sharp corporate and AI satire.
+**Flaude** is a deadpan-professional parody of Claude.ai powered by **real, 100% free LLMs** directly in the browser (zero backend server required) — combining genuine AI intelligence with Flaude's editorial polish, **Extended Overthinking**, **Parody Dials**, **Flawjects**, and live AI-generated **Flartifacts**.
 
 **Live Demo:** https://navneet066.github.io/flaude/
 
-## What's Inside
+## Real Free Models Under the Hood
 
-- **Claude-Identical Editorial Interface**: Warm parchment light mode & warm charcoal dark mode, centered floating home composer that docks seamlessly into chat, 5 interactive category pills (*Write*, *Learn*, *Code*, *Life stuff*, *Flaude's choice*), starred & recent chats, inline rename, and `⌘K` Command Palette search.
-- **4 Parody Models & 6 Writing Styles**:
-  - *Flaude 4.5 Sonnet-ish*, *Opus (Overthinking)*, *Haiku (Blunt)*, and *3.5 Apologist*
-  - Styles: *Normal*, *Extremely Apologetic*, *Executive Synergy*, *Passive-Aggressive*, *Concise (Allegedly)*, and *McKinsey Pirate*
-- **Extended Overthinking & Web Search (Allegedly)**: Stream collapsible internal chain-of-thought spirals alongside clickable inline `[1]` `[2]` citations from dubious sources.
-- **7 Truly Interactive Flartifacts** (with resizable split-pane, Preview/Code tabs, Copy & Download):
-  1. **Live Meeting Cost Ticker** — Real-time ticking `$/sec` burn-rate counter with headcount & salary sliders
-  2. **Flaude Apology Clicker** — Playable idle game where you farm *"You're absolutely right!"* upgrades
-  3. **Procrastination ROI Calculator** — Live sliders, dynamic SVG output chart, and Slack status copier
-  4. **Diplomatic Meeting Decliner Studio** — Real-time customizable email builder with 3 tone presets
-  5. **Corporate Apology Studio** — Incident selector, buzzword polish slider, and sacred-opener toggle
-  6. **Formal Memo: Cereal Is Cold Soup** — Exhibit A diagram, legal stamps, and live juror poll
-  7. **Overengineered Rust Rewrite** — Interactive `cargo build` simulator
-- **Flawjects (Projects)**: Create persistent workspaces with custom instructions and knowledge files that Flaude actually obeys in every chat.
-- **Power-User Interactivity**:
-  - **Slash Commands**: `/apologize`, `/overthink`, `/flartifact`, `/ticker`, `/roast`, `/rust`, `/tldr`
-  - **Drag & Drop File Uploads**: Drop real text/code files (or attach parody files) and Flaude reads and critiques them
-  - **Message Editing & Retry Branching (`< 1 / 2 >`)**: Edit sent prompts or cycle between multiple response versions
-  - **Run in FlawBox**: Execute generated code blocks with witty sandbox output
-  - **Settings & Parody Dials**: Tune *Sycophancy*, *Caveat Density*, and *Urge to Rewrite in Rust* in real time (persisted in `localStorage`)
+Click the **Free Cloud** status pill in the top bar (or open the Model Selector → **Configure →**) to switch between any free AI backend at any time:
 
-## Running Locally
+| Backend | Cost | API Key? | Highlights |
+| --- | --- | --- | --- |
+| **Pollinations Free Cloud** | $0 | No key needed *(optional free key)* | Instant zero-signup cloud inference out of the box |
+| **Browser WebGPU (WebLLM)** | $0 | No key needed | Runs real open-weight LLMs (*Llama 3.2 1B*, *Qwen 2.5 1.5B*, *SmolLM2 1.7B*, *Phi-3.5 Mini*) locally on your GPU via WebGPU — 100% private |
+| **OpenRouter Free Models** | $0 | Free key (no credit card) | One free key unlocks 20+ `$0` models via `openrouter/free` + live `:free` model fetcher |
+| **Google Gemini Free Tier** | $0 | Free key (no credit card) | Native browser SSE streaming with *Gemini 2.5 Flash* / *Flash-Lite* |
+| **Groq Free LPU Tier** | $0 | Free key (no credit card) | Blazing-fast inference on *Llama 3.3 70B*, *Qwen 3 32B*, *GPT-OSS 20B* |
+| **Custom / Local Ollama** | $0 | Optional | Connect local `http://localhost:11434/v1` (Ollama), LM Studio, or NVIDIA NIM |
+| **Offline Parody Engine** | $0 | None | Built-in zero-network satire engine + optional automatic fallback |
 
-Zero build step required. Open `index.html` directly or serve locally:
+> **Privacy:** API keys are stored strictly in your browser's `localStorage` and sent directly from your browser to your selected provider.
 
-```bash
-python3 -m http.server 8000
-```
+## Features
+
+- **Dynamic Flaude System Prompting**: Real models stay in Flaude's deadpan-professional character, obey your chosen persona (*Sonnet-ish 4.5*, *Opus Overthinking*, *Haiku Blunt*, *3.5 Apologist*), 6 writing styles, live **Calibration Dials** (*Sycophancy*, *Caveat Density*, *Urge to Rewrite in Rust*), and **Flawject** custom instructions.
+- **Live Extended Overthinking**: Streams real `<overthink>` / native model reasoning inside collapsible chain-of-thought accordions.
+- **Live AI-Generated + 7 Built-In Flartifacts**: Ask Flaude to build any interactive HTML/CSS/JS app or widget and it renders live inside a sandboxed split-pane preview (with **Preview / Code**, **Copy**, and **Download**), alongside 7 built-in Flartifacts (*Live Meeting Cost Ticker*, *Playable Apology Clicker*, *Procrastination ROI Calculator*, *Diplomatic Meeting Decliner*, *Corporate Apology Studio*, *Cereal-as-Soup Legal Memo*, and *Rust Build Simulator*).
+- **Claude-Identical Power-User UX**: Centered-to-docked composer, 5 category pills, `⌘K` search palette, drag-and-drop real file reading, slash commands (`/apologize`, `/overthink`, `/flartifact`, `/ticker`, `/roast`, `/rust`, `/tldr`), inline message editing, and `< 1 / 2 >` retry branching.
 
 ## Project Structure
 
 ```text
-├── index.html          # Main Claude-parody layout & modals
+├── index.html          # Main Claude-parody layout & Free AI Engine modal
 ├── styles.css          # Warm parchment light / charcoal dark editorial theme
 └── js/
     ├── data.js         # Models, styles, categories, slash commands & seed data
-    ├── flartifacts.js  # 7 interactive Flartifact widgets & mini-game
-    ├── engine.js       # Dynamic parody engine (dials, Flawjects, files, citations)
-    └── app.js          # Full UI controller, drag-and-drop, branching & localStorage
+    ├── flartifacts.js  # 7 built-in interactive Flartifacts + live sandboxed AI Flartifact renderer
+    ├── llm.js          # Real free LLM providers (SSE streaming, WebGPU WebLLM, prompt compiler)
+    ├── engine.js       # Offline parody fallback engine
+    └── app.js          # Full UI controller, branching, Flawjects & localStorage
+```
+
+## Running Locally
+
+Zero build step required. Serve locally with:
+
+```bash
+python3 -m http.server 8000
 ```
 
 ## Disclaimer

@@ -129,6 +129,10 @@
 
         <!-- Profile Popover Menu -->
         <div id="profile-popover" class="hidden absolute bottom-16 left-2.5 right-2.5 z-50 rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-xl p-1.5 text-xs space-y-0.5 animate-fade-up">
+          <button onclick="toggleProfileMenu(false); openLLMModal();" class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg hover:bg-[var(--secondary)] text-left">
+            <span>Free AI Engine (Live Models)</span>
+            <span class="brand-terracotta font-semibold">Free</span>
+          </button>
           <button onclick="toggleProfileMenu(false); openSettingsModal();" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-[var(--secondary)] text-left">
             <span>Settings &amp; Parody Dials</span>
           </button>
@@ -191,6 +195,11 @@
 
           <div class="flex items-center gap-1.5 shrink-0">
             <span id="context-pill" class="hidden lg:inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs text-[var(--muted-foreground)] bg-[var(--card)] border border-[var(--card-border)] tabular-nums" title="Estimated context window usage"></span>
+
+            <button id="llm-status-pill" onclick="openLLMModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--card-border)] transition-colors" title="Configure real free AI models under the hood">
+              <span id="llm-status-dot" class="w-2 h-2 rounded-full bg-[var(--success)] shrink-0"></span>
+              <span id="llm-status-label" class="max-w-[140px] truncate">Free Cloud</span>
+            </button>
 
             <button id="reopen-artifact-btn" onclick="toggleArtifactPanel(true)" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--card-border)] transition-colors">
               <svg class="w-3.5 h-3.5 brand-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -629,12 +638,99 @@
     </div>
   </div>
 
+  <!-- Free AI Engine Modal (Real Free Models under the hood) -->
+  <div id="llm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onclick="if(event.target===this) closeModal('llm-modal')">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-fade-up">
+      <div class="px-6 py-4 border-b border-[var(--card-border)] flex items-start justify-between gap-4">
+        <div>
+          <h2 class="font-editorial text-2xl font-normal">Real Free Models Under the Hood</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Power Flaude with real free cloud LLMs or 100% local in-browser WebGPU models. Keys stay strictly in your browser.</p>
+        </div>
+        <button onclick="closeModal('llm-modal')" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)]" aria-label="Close AI Engine modal">✕</button>
+      </div>
+
+      <div class="p-6 space-y-5 text-xs">
+        <!-- Provider Selector Grid -->
+        <div>
+          <div class="font-medium text-[var(--muted-foreground)] mb-2">Choose a Free AI Backend</div>
+          <div id="llm-provider-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- Active Provider Config Card -->
+        <div class="p-4 rounded-xl bg-[var(--background)] border border-[var(--card-border)] space-y-3.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div id="llm-cfg-title" class="text-sm font-semibold">Pollinations Free Cloud</div>
+              <div id="llm-cfg-desc" class="text-xs text-[var(--muted-foreground)] mt-0.5"></div>
+            </div>
+            <a id="llm-key-link" href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer" class="hidden shrink-0 px-2.5 py-1 rounded-lg bg-[#D97757]/15 brand-terracotta font-medium hover:underline">Get Free Key →</a>
+          </div>
+
+          <!-- Custom Base URL (Custom/Ollama only) -->
+          <div id="llm-baseurl-wrap" class="hidden">
+            <label for="llm-baseurl-input" class="block font-medium text-[var(--muted-foreground)] mb-1">OpenAI-Compatible Base URL</label>
+            <input id="llm-baseurl-input" type="text" placeholder="http://localhost:11434/v1" class="w-full px-3 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-code focus:outline-none focus:border-terracotta" />
+          </div>
+
+          <!-- API Key Field -->
+          <div id="llm-apikey-wrap" class="hidden">
+            <label for="llm-apikey-input" class="block font-medium text-[var(--muted-foreground)] mb-1">Free API Key <span id="llm-apikey-hint" class="font-normal opacity-80">(stored only in your browser localStorage)</span></label>
+            <input id="llm-apikey-input" type="password" autocomplete="off" placeholder="Paste your free API key..." class="w-full px-3 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-code focus:outline-none focus:border-terracotta" />
+          </div>
+
+          <!-- Model Picker + Live Refresh -->
+          <div id="llm-model-wrap">
+            <div class="flex items-center justify-between mb-1">
+              <label for="llm-model-select" class="font-medium text-[var(--muted-foreground)]">Model</label>
+              <button id="llm-refresh-models-btn" type="button" onclick="refreshProviderModels()" class="hidden brand-terracotta hover:underline font-medium">↻ Fetch Live Free Models</button>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <select id="llm-model-select" onchange="onLLMModelSelectChange(this.value)" class="flex-1 px-3 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs focus:outline-none focus:border-terracotta"></select>
+              <input id="llm-model-custom" type="text" placeholder="Or type any model ID..." class="sm:w-52 px-3 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-code focus:outline-none focus:border-terracotta" />
+            </div>
+          </div>
+
+          <!-- WebLLM Local GPU Preload Progress -->
+          <div id="llm-webgpu-wrap" class="hidden space-y-2.5 pt-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="webgpu-support-badge" class="text-xs text-[var(--muted-foreground)]">Checking WebGPU support…</span>
+              <button id="webgpu-load-btn" type="button" onclick="preloadWebLLMFromModal()" class="px-3 py-1.5 rounded-lg bg-terracotta text-white font-medium">Load Model in Browser GPU</button>
+            </div>
+            <div id="webgpu-progress-wrap" class="hidden space-y-1">
+              <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+                <div id="webgpu-progress-bar" class="h-full bg-terracotta transition-all duration-200" style="width: 0%"></div>
+              </div>
+              <div id="webgpu-progress-text" class="text-xs font-code text-[var(--muted-foreground)] truncate">Initializing…</div>
+            </div>
+          </div>
+
+          <!-- Connection Test & Result -->
+          <div id="llm-test-row" class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)]">
+            <button id="llm-test-btn" type="button" onclick="runLLMConnectionTest()" class="px-3 py-1.5 rounded-lg bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--border)] font-medium">Test Live Connection</button>
+            <span id="llm-test-result" class="text-xs text-[var(--muted-foreground)] truncate max-w-sm"></span>
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 cursor-pointer text-[var(--muted-foreground)]">
+          <input id="llm-fallback-check" type="checkbox" checked class="accent-[#D97757]" />
+          <span>Automatically fall back to Offline Parody Engine if a free cloud model is rate-limited or unreachable</span>
+        </label>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button onclick="closeModal('llm-modal')" class="px-4 py-2 rounded-xl bg-[var(--secondary)] border border-[var(--border)] font-medium">Cancel</button>
+          <button onclick="saveLLMConfig()" class="px-4 py-2 rounded-xl bg-terracotta text-white font-medium">Save &amp; Use Model</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Stack -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Modular Application Scripts -->
   <script src="./js/data.js"></script>
   <script src="./js/flartifacts.js"></script>
+  <script src="./js/llm.js"></script>
   <script src="./js/engine.js"></script>
   <script src="./js/app.js"></script>
 </body>

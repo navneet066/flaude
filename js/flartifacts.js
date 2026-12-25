@@ -651,3 +651,32 @@ async function simulateCargoBuild() {
   await sleep(500);
   consoleEl.textContent += '    Finished dev [unoptimized + overthought] target(s) in 4m 12s\n> Fixed your 1-line helper (two caveats apply)';
 }
+
+function registerDynamicArtifact(artObj) {
+  const id = artObj.id || ('ai-art-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+  const slug = (artObj.title || 'flartifact').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32) || 'flartifact';
+  ARTIFACT_TEMPLATES[id] = {
+    id,
+    title: artObj.title || 'AI-Generated Flartifact',
+    category: 'Live AI Flartifact',
+    filename: `${slug}.${artObj.type === 'svg' ? 'svg' : 'html'}`,
+    subtitle: 'Generated live by Real Free AI',
+    isDynamic: true,
+    source: artObj.code || '',
+    renderPreview: () => `
+      <div class="rounded-2xl bg-[var(--card)] border border-[var(--card-border)] overflow-hidden flex flex-col" style="min-height: 460px;">
+        <div class="px-3.5 py-2 bg-[var(--sidebar)] border-b border-[var(--card-border)] flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+          <span>Sandboxed Live Preview</span>
+          <span class="brand-terracotta font-medium">Real Model Output</span>
+        </div>
+        <iframe id="dynamic-art-frame-${id}" sandbox="allow-scripts" class="w-full flex-1 border-0 bg-white" style="min-height: 430px;"></iframe>
+      </div>
+    `,
+    onMount: () => {
+      const frame = document.getElementById(`dynamic-art-frame-${id}`);
+      if (frame) frame.srcdoc = artObj.code || '';
+    }
+  };
+  return id;
+}
+
